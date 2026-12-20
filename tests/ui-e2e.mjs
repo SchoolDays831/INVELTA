@@ -360,7 +360,7 @@ try {
   console.log('\n11. Style switch: two styles (终末地 / 简约), instant theme, persists, settings picker');
   assert((await state()).style === 'endfield', 'style before switching is 终末地');
   assert((await ev('document.querySelector(".brand-name") && document.querySelector(".brand-name").textContent')) === 'INVELTA', 'top bar shows the INVELTA wordmark');
-  assert((await ev('window.__MOCK_SYSTEM_BARS__ && window.__MOCK_SYSTEM_BARS__.color')) === '#ffffff', '终末地 pushes the paper-white system bars');
+  assert((await ev('window.__MOCK_SYSTEM_BARS__ && window.__MOCK_SYSTEM_BARS__.color')) === '#f1f2ee', '终末地 pushes the paper-ground system bars');
   await ev('window.__dshgoTest.setStyle("glass")');
   await sleep(80);
   assert((await state()).style === 'endfield', 'removed liquid-glass style falls back to 终末地');
@@ -389,7 +389,7 @@ try {
   assert((await ev('getComputedStyle(document.getElementById("tab-bar")).display')) === 'none', '终末地 hides the bottom tab bar');
   assert((await ev('getComputedStyle(document.getElementById("bar-title-wrap")).display')) === 'none', '终末地 hides the centred title');
   assert((await ev('getComputedStyle(document.getElementById("app")).getPropertyValue("--accent").trim()')) === '#fffa00', '终末地 uses the fixed signal yellow');
-  assert((await ev('window.__MOCK_SYSTEM_BARS__ && window.__MOCK_SYSTEM_BARS__.color')) === '#ffffff', 'native bars return to the paper-white surface');
+  assert((await ev('window.__MOCK_SYSTEM_BARS__ && window.__MOCK_SYSTEM_BARS__.color')) === '#f1f2ee', 'native bars return to the paper-ground surface');
   assert((await ev('document.getElementById("style-pill-label").textContent')) === '终末地', 'style pill label updates to 终末地');
   await click('#btn-settings');
   await waitFor('settings for style picker', async () => (await state()).modal === 'settings');
@@ -719,7 +719,7 @@ try {
   await sleep(200);
   s = await state();
   assert(s.style === 'endfield' && s.styleDefault === 2, 'fresh install defaults to 终末地 with the migration marker');
-  assert(s.surface === '#ffffff' && s.systemBars.color === '#ffffff' && s.systemBars.light === true, '终末地 pushes the paper-white system bars with dark icons');
+  assert(s.surface === '#f1f2ee' && s.systemBars.color === '#f1f2ee' && s.systemBars.light === true, '终末地 pushes the paper-ground system bars with dark icons');
   assert((await ev('document.title')) === 'INVELTA · 本地模型聊天与酒馆', 'document title is INVELTA');
   assert((await ev('document.querySelector(".brand-name") && document.querySelector(".brand-name").textContent')) === 'INVELTA', 'top bar shows the INVELTA wordmark');
   assert((await ev('document.querySelector(".brand-icon") && document.querySelector(".brand-icon").getAttribute("src")')) === 'brand-icon.png', 'top bar uses the Möbius brand icon');
@@ -741,15 +741,15 @@ try {
       cut: send.clipPath, sendRadius: send.borderRadius
     };
   })()`);
-  assert(ef.accent === '#fffa00' && ef.surface === '#ffffff', '终末地 tokens: signal yellow on paper white');
+  assert(ef.accent === '#fffa00' && ef.surface === '#ffffff', '终末地 tokens: signal yellow on white floating cards');
   assert(ef.barDisplay === 'flex' && ef.barBottom === '1px', 'top bar is a real row with a hairline rule');
-  assert(ef.tabBg === 'rgb(255, 250, 0)' && ef.tabRadius === '4px', 'active tab is a yellow 4px block');
-  assert(ef.bubbleRadius === '0px' && ef.bubbleBorder === '2px', 'assistant reply is a left-ruled text block, not a rounded bubble');
-  assert(ef.cut.includes('polygon') && ef.sendRadius === '4px', 'send button uses a cut corner');
+  assert(ef.tabBg === 'rgb(22, 24, 29)' && ef.tabRadius === '8px', 'active tab is an ink 8px block with a signal underline');
+  assert(ef.bubbleRadius === '0px' && ef.bubbleBorder === '3px', 'assistant reply is a left-ruled block inside a white card');
+  assert(ef.cut.includes('polygon') && ef.sendRadius === '8px', 'send button uses a cut corner with HIG radius');
   await ev('window.__dshgoTest.setTheme("dark")');
   await sleep(200);
   s = await state();
-  assert(s.resolvedTheme === 'dark' && s.surface === '#141414' && s.systemBars.color === '#141414' && s.systemBars.light === false, 'dark 终末地 switches to smoke surface and light system icons');
+  assert(s.resolvedTheme === 'dark' && s.surface === '#0f1013' && s.systemBars.color === '#0f1013' && s.systemBars.light === false, 'dark 终末地 switches to smoke surface and light system icons');
   assert((await ev('getComputedStyle(document.getElementById("app")).getPropertyValue("--accent").trim()')) === '#fffa00', 'signal yellow stays fixed in dark theme');
   await ev('window.__dshgoTest.setTheme("system")');
   await sleep(160);
