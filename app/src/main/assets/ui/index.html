@@ -228,17 +228,30 @@
     </section>
   </div>
 
-  <!-- 模式切换加载：终末地官网同款开屏，真进度由 app.js 按切换阶段推进 -->
+  <!-- 模式切换加载：照搬终末地官网开屏（居中白 Logo / 左侧竖条 / 左下大百分比 / 黄闪揭幕），真进度由 app.js 按切换阶段推进 -->
   <div class="mode-loader" id="mode-loader" aria-hidden="true">
-    <div class="ml-grid"></div>
-    <div class="ml-in">
-      <img class="ml-mark" src="brand-icon.png" alt="">
+    <div class="ml-topo"></div>
+    <div class="ml-rail"><i id="ml-bar"></i></div>
+    <div class="ml-lockup">
+      <div class="ml-above">本地大模型</div>
+      <img class="ml-ring" src="brand-loader.png" alt="">
       <div class="ml-word">INVELTA</div>
-      <div class="ml-sub">LOCAL MODEL · <span id="ml-target">切换至 酒馆</span></div>
-      <div class="ml-pct"><span id="ml-pct">0</span><small>%</small></div>
-      <div class="ml-meter"><span id="ml-bar"></span></div>
-      <div class="ml-row"><span>CHAT // TAVERN</span><span id="ml-status">Updating...</span></div>
+      <div class="ml-chip">LOCAL MODEL</div>
     </div>
+    <div class="ml-meta">
+      <div class="ml-data">
+        <i class="ml-caret"></i>
+        <div class="ml-data-box">
+          <div class="ml-cap" id="ml-status">Preparing...</div>
+          <div class="ml-dots" id="ml-dots"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </div>
+        <span class="ml-dline"></span>
+      </div>
+      <div class="ml-tag">ON-DEVICE INFERENCE / NO CLOUD REQUIRED</div>
+      <div class="ml-target">LOCAL MODEL · <span id="ml-target">切换至 酒馆</span></div>
+    </div>
+    <div class="ml-pct"><span id="ml-pct">0</span><small>%</small></div>
+    <div class="ml-flash"></div>
   </div>
 
   <div class="boot-screen" id="boot-screen" aria-hidden="true">
