@@ -3,6 +3,8 @@
 > 本地模型聊天 + 酒馆，两套界面：`终末地`（默认）、`简约`。  
 > 一个独立的 Android 精简实现（不是上游 Flutter dsh-go 的直接修改版）。
 
+**网站：** <https://schooldays831.github.io/INVELTA/> · **仓库：** <https://github.com/SchoolDays831/INVELTA>
+
 **APK：** `dist/INVELTA-v2.0.0-arm32-arm64.apk`（本地构建产物，514.5 MiB，不随仓库分发）  
 **SHA-256：** `9c0e4385aaf98fd5b6827f9778bb34a0db9b8fae200d9a5f0ed7b5e4c3c890ae`  
 版本 `2.0.0`（versionCode 24）· 包名 `com.dshgo.lite`（与旧版一致，可直接覆盖升级）· Android 8.0+（minSdk 26）· **arm64-v8a + armeabi-v7a（32 位）** · 仅 `INTERNET` 权限
