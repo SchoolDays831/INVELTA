@@ -47,23 +47,44 @@ ul,ol{list-style:none}
 .skip{position:fixed;left:12px;top:-70px;z-index:400;background:var(--yellow);color:var(--ink);padding:10px 18px;font-weight:700;font-size:14px;transition:top .2s}
 .skip:focus{top:12px}
 
-/* ===== 开屏加载（真实进度：按页面资源实际加载） ===== */
-.boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:300;background:var(--ink);color:var(--paper);display:flex;align-items:flex-end;padding:clamp(22px,4vw,56px) var(--pad-x);cursor:pointer}
-.boot::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;
-  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 72px),
-             linear-gradient(90deg,transparent 0 49.92%,rgba(255,255,255,.06) 49.92% 50.08%,transparent 50.08%)}
-.boot__in{position:relative;width:100%;max-width:1460px;margin-inline:auto}
-.boot__brand{display:flex;align-items:center;gap:clamp(12px,1.8vw,24px)}
-.boot__mark{width:clamp(58px,7.4vw,100px);height:auto;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 50px rgba(0,0,0,.55)}
-.boot__en{font-family:var(--f-disp);font-weight:700;font-size:clamp(34px,7.4vw,98px);letter-spacing:.06em;line-height:1;color:var(--yellow)}
-.boot__cn{margin-top:clamp(6px,.8vw,10px);font-size:clamp(12px,1.5vw,19px);font-weight:700;letter-spacing:.34em;color:rgba(255,255,255,.72)}
-.boot__pct{margin-top:clamp(16px,2.6vw,32px);font-family:var(--f-mono);font-weight:700;font-size:clamp(54px,11vw,150px);line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;gap:12px}
-.boot__pct small{font-size:clamp(14px,1.6vw,22px);letter-spacing:.14em;font-weight:400;color:var(--muted-d)}
-.boot__meter{height:4px;background:rgba(255,255,255,.14);margin-top:14px;overflow:hidden}
-.boot__meter span{display:block;height:100%;width:0;background:var(--yellow)}
-.boot__row{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--muted-d)}
-.boot.is-done{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+/* ===== 开屏加载（照搬终末地官网：黑底等高线 + 居中白 Logo + 左侧竖向黄条 + 左下大百分比 + 整屏黄闪揭幕；进度按资源真实加载） ===== */
+.boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:300;background:#0d0f0e;color:#fff;overflow:hidden;cursor:pointer;user-select:none}
+.boot__topo{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:url("assets/topo.svg") center/cover no-repeat}
+.boot__topo::after{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:
+  linear-gradient(90deg,transparent 0 49.94%,rgba(255,255,255,.05) 49.94% 50.06%,transparent 50.06%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.018) 0 1px,transparent 1px 150px)}
+.boot__lockup{position:absolute;left:50%;top:41%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;line-height:1;pointer-events:none}
+.boot__above{font-size:clamp(12px,1.1vw,18px);font-weight:700;letter-spacing:.3em;padding-left:.3em;color:#fff;margin-bottom:clamp(8px,1vw,14px)}
+.boot__ring{display:block;width:clamp(112px,13vw,214px);height:auto;margin-bottom:clamp(6px,1vw,14px)}
+.boot__word{font-family:var(--f-disp);font-weight:800;font-size:clamp(46px,5.4vw,92px);letter-spacing:.08em;line-height:.9;color:#fff;white-space:nowrap}
+.boot__chip{align-self:flex-end;margin-top:clamp(9px,1vw,14px);background:#fff;color:#0d0f0e;font-family:var(--f-disp);font-weight:700;font-size:clamp(9px,.84vw,13px);letter-spacing:.18em;line-height:1;padding:5px 8px 4px;white-space:nowrap}
+.boot__meta{position:absolute;left:50%;top:66%;transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:clamp(14px,1.7vw,24px);width:min(92vw,820px);pointer-events:none}
+.boot__data{display:flex;align-items:center;gap:10px;color:rgba(255,255,255,.6);font-family:var(--f-mono);font-size:clamp(8px,.7vw,10.5px);letter-spacing:.12em;line-height:1.35}
+.boot__caret{flex:none;align-self:flex-end;width:8px;height:9px;background:#eff000;clip-path:polygon(0 0,100% 50%,0 100%);margin-bottom:6px}
+.boot__data-box{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding-left:9px;border-left:1px solid rgba(255,255,255,.22);text-align:left;white-space:nowrap}
+.boot__cap{color:rgba(255,255,255,.48)}
+.boot__cap #bootState{color:rgba(255,255,255,.74)}
+.boot__dots{display:grid;grid-template-columns:repeat(8,auto);gap:4px}
+.boot__dots i{display:block;width:clamp(6px,.56vw,9px);height:clamp(6px,.56vw,9px);background:rgba(255,255,255,.16)}
+.boot__dots i.on{background:#eff000}
+.boot__dline{width:clamp(36px,8vw,110px);height:1px;background:rgba(255,255,255,.18);margin-left:6px}
+.boot__tag{font-family:var(--f-sans);font-weight:500;font-size:clamp(12px,1.05vw,17px);letter-spacing:.13em;color:#fff;white-space:nowrap;text-transform:uppercase}
+.boot__rail{position:absolute;left:0;top:0;bottom:0;width:clamp(8px,.6vw,12px);z-index:4;background:rgba(255,255,255,.035);pointer-events:none}
+.boot__rail i{display:block;width:100%;height:100%;background:#eff000;transform:scaleY(0);transform-origin:50% 0;will-change:transform}
+.boot__pct{position:absolute;left:clamp(22px,2.2vw,42px);bottom:clamp(24px,3.4vw,48px);z-index:4;display:flex;align-items:baseline;font-family:var(--f-disp);font-weight:700;font-size:clamp(44px,5.2vw,88px);line-height:.85;letter-spacing:.01em;color:#eff000;pointer-events:none}
+.boot__pct small{font-size:.82em;font-weight:700;margin-left:2px}
+.boot__pct::before{content:"";position:absolute;left:2px;top:calc(-1 * clamp(11px,1.05vw,17px));width:2px;height:clamp(8px,.86vw,13px);background:#eff000;transform:skewX(-14deg)}
+.boot__pct::after{content:"";position:absolute;left:4px;bottom:calc(-1 * clamp(10px,.95vw,15px));width:clamp(6px,.6vw,9px);height:clamp(6px,.6vw,9px);background:#eff000}
+.boot__flash{position:absolute;top:0;right:0;bottom:0;left:0;z-index:10;background:#f2ef00;opacity:0;pointer-events:none;transition:opacity .16s linear}
+.boot.is-flash .boot__flash{opacity:1}
+.boot.is-out{opacity:0;transition:opacity .62s cubic-bezier(.4,0,.2,1);pointer-events:none}
 .no-js .boot{display:none}
+@media (max-width:640px){
+  .boot__lockup{top:38%}
+  .boot__meta{top:64%}
+  .boot__word{font-size:44px}
+  .boot__ring{width:124px}
+}
 
 /* ===== 顶部导航 ===== */
 .hdr{position:fixed;top:0;right:0;left:0;z-index:100;border-bottom:1px solid transparent;transition:background .3s ease,border-color .3s ease}
@@ -344,20 +365,29 @@ ul,ol{list-style:none}
 <body>
 <a class="skip" href="#ui">跳到主要内容</a>
 
-<!-- ===== 开屏加载：同款终末地官网样式，进度条按资源真实加载 ===== -->
-<div class="boot" id="boot" role="status" aria-live="polite" title="点击跳过">
-  <div class="boot__in">
-    <div class="boot__brand">
-      <img class="boot__mark" src="assets/brand-512.png" alt="">
-      <div class="boot__txt">
-        <p class="boot__en">INVELTA</p>
-        <p class="boot__cn">本地大模型 · 聊天与酒馆</p>
-      </div>
-    </div>
-    <p class="boot__pct"><span id="bootPct">0</span><small>%</small></p>
-    <div class="boot__meter"><span id="bootBar"></span></div>
-    <p class="boot__row"><span>LOCAL MODEL / ON-DEVICE / ANDROID</span><span id="bootState">Loading…</span></p>
+<!-- ===== 开屏加载：照搬终末地官网样式（居中 Logo / 左侧竖条 / 左下百分比 / 黄闪揭幕），进度按资源真实加载 ===== -->
+<div class="boot" id="boot" role="status" aria-live="polite" aria-label="正在加载 INVELTA 官网" title="点击跳过">
+  <div class="boot__topo" aria-hidden="true"></div>
+  <div class="boot__rail" aria-hidden="true"><i id="bootBar"></i></div>
+  <div class="boot__lockup" aria-hidden="true">
+    <span class="boot__above">本地大模型</span>
+    <img class="boot__ring" src="assets/brand-loader.png" alt="">
+    <span class="boot__word">INVELTA</span>
+    <span class="boot__chip">LOCAL MODEL</span>
   </div>
+  <div class="boot__meta">
+    <div class="boot__data">
+      <i class="boot__caret" aria-hidden="true"></i>
+      <div class="boot__data-box">
+        <span class="boot__cap">ON-DEVICE PAYLOAD · <span id="bootState">LOADING…</span></span>
+        <span class="boot__dots" id="bootDots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+      <span class="boot__dline" aria-hidden="true"></span>
+    </div>
+    <p class="boot__tag">ON-DEVICE INFERENCE / NO CLOUD REQUIRED</p>
+  </div>
+  <p class="boot__pct" aria-hidden="true"><span id="bootPct">0</span><small>%</small></p>
+  <div class="boot__flash" aria-hidden="true"></div>
 </div>
 
 <!-- ===== 顶部导航 ===== -->
@@ -703,44 +733,63 @@ GET  /health</code></pre>
   function pad(n) { return (n < 10 ? '0' : '') + n; }
   var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (fn) { return setTimeout(function () { fn(Date.now()); }, 16); };
 
-  /* --- 开屏加载：真进度 ---
+  /* --- 开屏加载：真进度 + 终末地官网同款黄闪揭幕 ---
      进度 = 页面图片资源实际结算比例（86%）+ 字库就绪（7%）+ window load（7%）。
-     数字与进度条只向已真实完成的进度目标做平滑补间，不会超过真实进度；
-     100% 只在所有图片、字体与 load 事件都完成后才出现。 */
+     数字、左侧竖条、点阵只跟随真实完成进度，不会超过真实进度；
+     100% 只在所有图片、字体与 load 事件都完成后才出现；
+     到达 100% 后停留片刻 → 整屏黄色闪入 → 整屏淡出露出首屏。 */
   var boot = $('#boot');
-  function bootDone() {
-    if (!boot || boot.classList.contains('is-done')) return;
-    boot.classList.add('is-done');
+  function removeBoot() {
     root.classList.remove('is-booting');
-    setTimeout(function () { if (boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 700);
+    if (boot && boot.parentNode) boot.parentNode.removeChild(boot);
   }
   if (boot) {
-    if (reduce.matches) { bootDone(); }
+    if (reduce.matches) { removeBoot(); }
     else {
       root.classList.add('is-booting');
-      var pctEl = $('#bootPct'), barEl = $('#bootBar'), stateEl = $('#bootState');
+      var pctEl = $('#bootPct'), barEl = $('#bootBar'), stateEl = $('#bootState'), dotsWrap = $('#bootDots'), dots = dotsWrap ? dotsWrap.children : [];
       var srcs = [], seen = {};
       Array.prototype.forEach.call(doc.images, function (im) {
         var s = im.getAttribute('src');
         if (s && !seen[s]) { seen[s] = 1; srcs.push(s); }
       });
-      var total = srcs.length, settled = 0, target = 0, shown = 0, finished = false;
+      var total = srcs.length, settled = 0, target = 0, shown = 0, finished = false, outStarted = false;
       var fontsDone = false, pageDone = (doc.readyState === 'complete');
-      var t0 = Date.now(), MIN_MS = 1100;
+      var t0 = Date.now(), MIN_MS = 1300, BOOT_TIMER = 0;
 
       function computeTarget() {
         var assetsPart = total ? (settled / total) * 86 : 86;
         return Math.min(100, assetsPart + (fontsDone ? 7 : 0) + (pageDone ? 7 : 0));
       }
+      function paintDots(v) {
+        var n = Math.round(v / 100 * dots.length);
+        for (var k = 0; k < dots.length; k++) dots[k].className = k < n ? 'on' : '';
+      }
       function commit() {
         var t = computeTarget();
         if (t > target) target = t;
         if (stateEl && !finished) {
-          if (settled < total) stateEl.textContent = 'Loading assets ' + pad(settled) + ' / ' + pad(total);
-          else if (!fontsDone) stateEl.textContent = 'Loading fonts…';
-          else if (!pageDone) stateEl.textContent = 'Finalizing…';
-          else stateEl.textContent = 'Ready';
+          if (settled < total) stateEl.textContent = 'LOADING ASSETS ' + pad(settled) + ' / ' + pad(total);
+          else if (!fontsDone) stateEl.textContent = 'LOADING FONTS…';
+          else if (!pageDone) stateEl.textContent = 'FINALIZING…';
+          else stateEl.textContent = 'READY';
         }
+      }
+      function bootFlashOut(fast) {
+        if (outStarted) return;
+        outStarted = true; finished = true;
+        if (BOOT_TIMER) { clearTimeout(BOOT_TIMER); BOOT_TIMER = 0; }
+        shown = 100; target = 100;
+        if (pctEl) pctEl.textContent = '100';
+        if (barEl) barEl.style.transform = 'scaleY(1)';
+        if (stateEl) stateEl.textContent = 'READY';
+        paintDots(100);
+        boot.classList.add('is-flash');
+        setTimeout(function () {
+          boot.classList.add('is-out');
+          root.classList.remove('is-booting');
+          setTimeout(removeBoot, 720);
+        }, fast ? 130 : 300);
       }
       function frame() {
         if (finished) return;
@@ -749,16 +798,13 @@ GET  /health</code></pre>
           shown += Math.max(d * 0.085, 0.3);
           if (shown > target) shown = target;
         }
-        pctEl.textContent = String(Math.floor(shown + 1e-6));
-        barEl.style.width = shown.toFixed(1) + '%';
+        if (pctEl) pctEl.textContent = String(Math.floor(shown + 1e-6));
+        if (barEl) barEl.style.transform = 'scaleY(' + (Math.max(0, shown) / 100).toFixed(4) + ')';
+        paintDots(shown);
         var elapsed = Date.now() - t0;
         if (target >= 100 && shown >= 99.6 && elapsed >= MIN_MS) {
-          finished = true;
           shown = 100;
-          pctEl.textContent = '100';
-          barEl.style.width = '100%';
-          if (stateEl) stateEl.textContent = 'Ready';
-          setTimeout(bootDone, 280);
+          bootFlashOut(false);
           return;
         }
         raf(frame);
@@ -773,8 +819,7 @@ GET  /health</code></pre>
         probe.onerror = settle;
         probe.src = src;
       });
-      if (!total) { committedNoImg(); }
-      function committedNoImg() { settled = 0; commit(); }
+      if (!total) { commit(); }
 
       try {
         if (doc.fonts && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
@@ -786,9 +831,9 @@ GET  /health</code></pre>
         window.addEventListener('load', function () { pageDone = true; commit(); });
       }
 
-      /* 点击可跳过；另有 12 秒兜底，避免网络异常时把人困在开屏页 */
-      boot.addEventListener('click', function () { if (!finished) { finished = true; bootDone(); } });
-      setTimeout(function () { if (!finished) { finished = true; bootDone(); } }, 12000);
+      /* 点击直接闪屏进入；另有 12 秒兜底，避免网络异常时把人困在开屏页 */
+      boot.addEventListener('click', function () { if (!outStarted) bootFlashOut(true); });
+      BOOT_TIMER = setTimeout(function () { if (!outStarted) bootFlashOut(false); }, 12000);
     }
   }
 
