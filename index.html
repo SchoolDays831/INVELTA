@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>INVELTA — 本地大模型聊天与酒馆</title>
+<meta name="description" content="INVELTA 是一个跑在 Android 手机上的本地大模型应用：内置 Qwen3.5-0.8B，离线可聊；终末地与简约两套界面，聊天与酒馆两种模式，可选联网搜索、云端接口与本地 OpenAI 兼容 API。MIT 开源。">
+<meta name="theme-color" content="#101110">
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<meta property="og:title" content="INVELTA — 本地大模型聊天与酒馆">
+<meta property="og:description" content="把模型装进手机，离线也能聊。终末地风格界面 · 聊天 / 酒馆双模式 · MIT 开源。">
+<meta property="og:type" content="website">
+<style>
+/* ===== 变量与基础 ===== */
+:root{
+  --ink:#101110; --ink-2:#17191a; --ink-3:#1e2220; --black:#070909;
+  --paper:#edece6; --paper-2:#dfded7; --white:#ffffff;
+  --yellow:#fffa00; --yellow-deep:#f0d227; --red:#ff5b45;
+  --muted-d:#9aa09b; --muted-l:#5d625c;
+  --line-d:rgba(255,255,255,.15); --line-l:rgba(16,17,16,.17);
+  --f-sans:"Noto Sans SC","Source Han Sans SC","HarmonyOS Sans SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  --f-disp:"Bahnschrift","DIN Alternate","Franklin Gothic Medium","Arial Narrow",Arial,sans-serif;
+  --f-mono:"Cascadia Mono","JetBrains Mono","SFMono-Regular",Consolas,"Courier New",monospace;
+  --ease:cubic-bezier(.16,1,.3,1);
+  --pad-x:clamp(18px,4.6vw,72px);
+}
+@media (min-width:981px){ :root{ --pad-x:clamp(28px,4.6vw,72px); } }
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+html.is-booting,html.is-booting body{overflow:hidden}
+body{font-family:var(--f-sans);background:var(--ink);color:var(--paper);line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body.menu-open{overflow:hidden}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+ul,ol{list-style:none}
+:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
+.sec--light :focus-visible{outline-color:var(--ink)}
+::selection{background:var(--yellow);color:var(--ink)}
+[hidden]{display:none !important}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+}
+
+.wrap{width:100%;max-width:1460px;margin-inline:auto;padding-inline:var(--pad-x)}
+.skip{position:fixed;left:12px;top:-70px;z-index:400;background:var(--yellow);color:var(--ink);padding:10px 18px;font-weight:700;font-size:14px;transition:top .2s}
+.skip:focus{top:12px}
+
+/* ===== 开屏加载（真实进度：按页面资源实际加载） ===== */
+.boot{position:fixed;top:0;right:0;bottom:0;left:0;z-index:300;background:var(--ink);color:var(--paper);display:flex;align-items:flex-end;padding:clamp(22px,4vw,56px) var(--pad-x);cursor:pointer}
+.boot::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 72px),
+             linear-gradient(90deg,transparent 0 49.92%,rgba(255,255,255,.06) 49.92% 50.08%,transparent 50.08%)}
+.boot__in{position:relative;width:100%;max-width:1460px;margin-inline:auto}
+.boot__brand{display:flex;align-items:center;gap:clamp(12px,1.8vw,24px)}
+.boot__mark{width:clamp(58px,7.4vw,100px);height:auto;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.07),0 18px 50px rgba(0,0,0,.55)}
+.boot__en{font-family:var(--f-disp);font-weight:700;font-size:clamp(34px,7.4vw,98px);letter-spacing:.06em;line-height:1;color:var(--yellow)}
+.boot__cn{margin-top:clamp(6px,.8vw,10px);font-size:clamp(12px,1.5vw,19px);font-weight:700;letter-spacing:.34em;color:rgba(255,255,255,.72)}
+.boot__pct{margin-top:clamp(16px,2.6vw,32px);font-family:var(--f-mono);font-weight:700;font-size:clamp(54px,11vw,150px);line-height:1;letter-spacing:-.02em;display:flex;align-items:baseline;gap:12px}
+.boot__pct small{font-size:clamp(14px,1.6vw,22px);letter-spacing:.14em;font-weight:400;color:var(--muted-d)}
+.boot__meter{height:4px;background:rgba(255,255,255,.14);margin-top:14px;overflow:hidden}
+.boot__meter span{display:block;height:100%;width:0;background:var(--yellow)}
+.boot__row{display:flex;justify-content:space-between;gap:16px;margin-top:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--muted-d)}
+.boot.is-done{opacity:0;visibility:hidden;transition:opacity .5s ease,visibility 0s .5s}
+.no-js .boot{display:none}
+
+/* ===== 顶部导航 ===== */
+.hdr{position:fixed;top:0;right:0;left:0;z-index:100;border-bottom:1px solid transparent;transition:background .3s ease,border-color .3s ease}
+.hdr__in{display:flex;align-items:center;justify-content:space-between;gap:16px;height:64px}
+@media (min-width:981px){ .hdr__in{height:76px} }
+.hdr.is-solid{background:rgba(13,14,14,.96);border-bottom:1px solid var(--line-d)}
+.hdr.is-menu{background:transparent;border-bottom-color:transparent;z-index:120}
+.hdr.is-menu::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.62);z-index:0}
+.brand{position:relative;z-index:3;display:flex;align-items:center;gap:10px;flex:none;min-height:44px}
+.brand__mark{width:32px;height:32px;flex:none;border-radius:9px}
+.brand__txt{display:flex;flex-direction:column;line-height:1}
+.brand__top{font-size:10px;letter-spacing:.3em;color:rgba(255,255,255,.78);font-weight:500}
+.brand__cn{margin-top:3px;font-family:var(--f-disp);font-size:19px;font-weight:700;letter-spacing:.16em;color:#fff}
+.brand__en{margin-top:3px;font-family:var(--f-mono);font-size:8px;letter-spacing:.14em;color:var(--yellow)}
+.brand:hover .brand__cn{color:var(--yellow)}
+
+.burger{position:relative;z-index:3;display:block;width:44px;height:44px;flex:none}
+.burger span{position:absolute;left:10px;right:10px;height:2px;background:#fff;transition:transform .25s var(--ease),opacity .2s}
+.burger span:nth-child(1){top:15px}
+.burger span:nth-child(2){top:21px}
+.burger span:nth-child(3){top:27px}
+.hdr.is-menu .burger span:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.hdr.is-menu .burger span:nth-child(2){opacity:0}
+.hdr.is-menu .burger span:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+
+.nav{position:fixed;top:0;right:0;bottom:0;z-index:2;width:min(84vw,360px);background:#111312;border-left:1px solid var(--line-d);display:flex;flex-direction:column;justify-content:center;padding:84px 28px 32px;overflow-y:auto;transform:translateX(100%);visibility:hidden;transition:transform .35s var(--ease),visibility 0s .35s}
+.hdr.is-menu .nav{transform:none;visibility:visible;transition:transform .35s var(--ease)}
+.nav__a{display:block;padding:15px 4px;font-size:20px;font-weight:700;letter-spacing:.08em;color:rgba(255,255,255,.82);border-bottom:1px solid var(--line-d)}
+.nav__a:hover,.nav__a.is-current{color:var(--yellow)}
+.nav__a--gh{color:var(--yellow)}
+
+/* ===== 首屏 Hero ===== */
+.hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden;background:#080b0d;color:#fff;padding-top:96px}
+.hero__grid{position:absolute;top:0;right:0;bottom:0;left:0;z-index:0;pointer-events:none;background:
+  radial-gradient(60% 70% at 76% 44%,rgba(255,250,0,.09) 0%,rgba(255,250,0,0) 62%),
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 72px),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.028) 0 1px,transparent 1px 72px)}
+.hero__mark{position:absolute;z-index:1;right:clamp(-3vw,2vw,6vw);top:50%;width:min(44vw,600px);transform:translateY(-52%);pointer-events:none}
+.hero__mark img{width:100%;height:auto;border-radius:22%;box-shadow:0 0 0 1px rgba(255,255,255,.05),0 40px 120px rgba(0,0,0,.65),0 0 160px rgba(255,250,0,.08)}
+.hero__scrim{position:absolute;top:0;right:0;bottom:0;left:0;z-index:2;background:
+  linear-gradient(90deg,rgba(8,11,13,.94) 0%,rgba(8,11,13,.78) 38%,rgba(8,11,13,.24) 72%,rgba(8,11,13,.06) 100%),
+  linear-gradient(0deg,rgba(8,11,13,.95) 0%,rgba(8,11,13,.4) 28%,rgba(8,11,13,0) 56%),
+  linear-gradient(180deg,rgba(8,11,13,.62) 0%,rgba(8,11,13,0) 24%)}
+@media (max-width:899px){
+  .hero__mark{right:-22vw;top:19%;width:86vw;transform:none;opacity:.34}
+  .hero__scrim{background:linear-gradient(180deg,rgba(8,11,13,.72) 0%,rgba(8,11,13,.32) 34%,rgba(8,11,13,.94) 78%,#080b0d 100%)}
+}
+.hero__frame{position:absolute;top:10px;right:10px;bottom:10px;left:10px;z-index:3;pointer-events:none}
+@media (min-width:768px){ .hero__frame{top:20px;right:20px;bottom:20px;left:20px} }
+.hero__frame i{position:absolute;width:24px;height:24px;border:0 solid rgba(255,255,255,.55)}
+.hero__frame .tl{top:0;left:0;border-top-width:2px;border-left-width:2px}
+.hero__frame .tr{top:0;right:0;border-top-width:2px;border-right-width:2px}
+.hero__frame .bl{bottom:0;left:0;border-bottom-width:2px;border-left-width:2px}
+.hero__frame .br{bottom:0;right:0;border-bottom-width:2px;border-right-width:2px}
+.hero__rec{position:absolute;z-index:3;top:22px;right:54px;display:flex;align-items:center;gap:14px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.22em;color:rgba(255,255,255,.82)}
+.hero__rec .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:6px;animation:blink 1.5s steps(2,start) infinite}
+.hero__side{display:none}
+@media (min-width:1100px){
+  .hero__side{display:block;position:absolute;z-index:3;right:34px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.34em;color:rgba(255,255,255,.5);white-space:nowrap}
+}
+.hero__content{position:relative;z-index:4;padding-top:24px;padding-bottom:clamp(48px,8vh,104px)}
+.hero__kicker{display:flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:11.5px;letter-spacing:.26em;color:rgba(255,255,255,.8)}
+.hero__kicker i{display:inline-block;width:22px;height:2px;background:var(--yellow)}
+.hero__logo{margin-top:clamp(10px,1.6vw,20px);display:flex;flex-direction:column;align-items:flex-start}
+.hero__logo-cn{font-size:clamp(15px,1.7vw,22px);font-weight:700;letter-spacing:.3em;color:#fff}
+.hero__logo-big{display:flex;align-items:center;gap:clamp(10px,1.4vw,22px);margin-top:4px;font-family:var(--f-disp);font-size:clamp(72px,12.4vw,190px);font-weight:700;line-height:.96;letter-spacing:.06em;color:#fff}
+.hero__logo-big::before{content:"";flex:none;width:clamp(14px,1.8vw,26px);height:.78em;background:var(--yellow)}
+.hero__logo-en{display:inline-block;margin-top:clamp(12px,1.4vw,18px);background:var(--yellow);color:var(--ink);font-family:var(--f-disp);font-weight:700;font-size:clamp(12px,1.35vw,19px);letter-spacing:.2em;padding:3px 12px 2px}
+.hero__slogan{margin-top:clamp(16px,2.2vw,30px);font-size:clamp(25px,3.4vw,50px);font-weight:900;letter-spacing:.1em;line-height:1.25}
+.hero__slogan span{color:var(--yellow)}
+.hero__en{margin-top:10px;font-family:var(--f-mono);font-size:clamp(10px,1vw,13px);letter-spacing:.3em;color:rgba(255,255,255,.66)}
+.hero__cta{margin-top:clamp(22px,2.8vw,38px);display:flex;flex-wrap:wrap;gap:14px}
+.btn{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 30px;font-size:15px;font-weight:700;letter-spacing:.12em;transition:transform .2s var(--ease),background .2s,color .2s,border-color .2s}
+.btn--signal{color:var(--ink);background:var(--yellow);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn--signal:hover{background:#fff;transform:translate(-2px,-2px)}
+.btn--ghost{color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn--ghost:hover{border-color:var(--yellow);color:var(--yellow)}
+.btn--ink{color:var(--yellow);background:var(--ink);clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px))}
+.btn--ink:hover{background:var(--yellow);color:var(--ink);transform:translate(-2px,-2px)}
+.btn--line{color:#fff;border:1px solid rgba(255,255,255,.5)}
+.btn--line:hover{border-color:var(--yellow);color:var(--yellow)}
+.hero__foot{position:relative;z-index:4;border-top:1px solid rgba(255,255,255,.16)}
+.hero__foot-in{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+.hero__tag{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.22em;color:rgba(255,255,255,.55)}
+.hero__scroll{display:inline-flex;align-items:center;gap:10px;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.28em;color:rgba(255,255,255,.82);padding:6px 0}
+.hero__scroll:hover{color:var(--yellow)}
+.hero__scroll i{display:block;width:18px;height:2px;background:var(--yellow);animation:scrollPulse 1.8s var(--ease) infinite}
+
+/* ===== 黄色跑马灯 ===== */
+.ticker{position:relative;z-index:5;background:var(--yellow);color:var(--ink);overflow:hidden;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);padding:11px 0}
+.ticker__track{display:flex;width:max-content;animation:tick 36s linear infinite}
+.ticker__grp{display:flex;align-items:center;flex:none}
+.ticker__i{display:inline-flex;align-items:center;gap:clamp(16px,3vw,44px);padding-right:clamp(16px,3vw,44px);font-family:var(--f-disp);font-weight:700;font-size:clamp(14px,1.5vw,19px);letter-spacing:.16em;white-space:nowrap}
+.ticker__i::after{content:"";width:8px;height:8px;background:var(--ink);transform:rotate(45deg);flex:none}
+
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@keyframes scrollPulse{0%{transform:scaleX(.25);transform-origin:left}50%{transform:scaleX(1);transform-origin:left}51%{transform-origin:right}100%{transform:scaleX(.25);transform-origin:right}}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ===== 通用区块 ===== */
+.sec{position:relative;overflow:hidden;padding-block:clamp(60px,8.5vw,124px);scroll-margin-top:68px}
+@media (min-width:981px){ .sec{scroll-margin-top:70px} }
+.sec--dark{background:var(--ink);color:var(--paper)}
+.sec--light{background:var(--paper);color:var(--ink)}
+.sec .wrap{position:relative;z-index:2}
+.ghost{position:absolute;z-index:0;right:clamp(6px,3vw,46px);top:clamp(6px,2.4vw,32px);font-family:var(--f-disp);font-weight:700;font-size:clamp(76px,17vw,260px);line-height:.82;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.17);white-space:nowrap;pointer-events:none;user-select:none}
+.sec--light .ghost{-webkit-text-stroke-color:rgba(16,17,16,.16)}
+.sec-head{position:relative;margin-bottom:clamp(28px,4.2vw,56px)}
+.sec-idx{display:flex;align-items:center;gap:8px;font-family:var(--f-mono);font-size:12px;letter-spacing:.18em;color:var(--muted-d)}
+.sec--light .sec-idx{color:var(--muted-l)}
+.sec-idx__slash{background:var(--yellow);color:var(--ink);font-weight:700;padding:1px 7px;letter-spacing:.05em}
+.sec-idx__en{margin-left:4px}
+.sec-title{margin-top:12px;font-size:clamp(36px,5.6vw,82px);font-weight:900;line-height:1.04;letter-spacing:.04em}
+.sec-lead{margin-top:14px;max-width:44em;font-size:clamp(14.5px,1.2vw,17px);line-height:1.9;color:#c4c8c2}
+.sec--light .sec-lead{color:#3a3d3a}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+.no-js .reveal{opacity:1;transform:none}
+
+/* 方形控制键 */
+.ctl{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid var(--line-d);color:#fff;transition:background .2s,color .2s,border-color .2s}
+.ctl svg{width:18px;height:18px}
+.ctl:hover{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.ctl:active{transform:translateY(1px)}
+.sec--light .ctl{border-color:var(--line-l);color:var(--ink)}
+.sec--light .ctl:hover{background:var(--ink);border-color:var(--ink);color:var(--yellow)}
+
+/* ===== 01 界面（手机屏展示 + 页签） ===== */
+.gp__grid{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:stretch}
+@media (min-width:900px){ .gp__grid{grid-template-columns:minmax(0,1fr) clamp(230px,24vw,320px);gap:clamp(16px,2.4vw,34px)} }
+.gp__view{position:relative;min-width:0}
+.gp__slide{position:relative;overflow:hidden;background:
+  radial-gradient(70% 55% at 50% 30%,rgba(255,250,0,.06) 0%,rgba(255,250,0,0) 70%),
+  linear-gradient(180deg,#161a1b 0%,#0a0d0e 100%);
+  border:1px solid var(--line-d)}
+.gp__slide::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:
+  repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 56px),
+  linear-gradient(90deg,transparent 0 49.9%,rgba(255,255,255,.05) 49.9% 50.1%,transparent 50.1%)}
+.screen{position:relative;z-index:1;display:flex;justify-content:center;padding:clamp(22px,3vw,40px) clamp(14px,2vw,26px) 0}
+.screen img{width:min(100%,268px);height:auto;border-radius:24px 24px 0 0;border:1px solid rgba(255,255,255,.16);border-bottom:0;background:#fff;box-shadow:0 -14px 70px rgba(0,0,0,.45)}
+.gp__slide:not([hidden]) .screen img{animation:gpIn .8s var(--ease)}
+@keyframes gpIn{from{transform:translateY(14px) scale(.985);opacity:.4}to{transform:none;opacity:1}}
+.gp__cap{position:relative;z-index:2;padding:clamp(16px,2.4vw,30px) clamp(18px,2.8vw,38px) clamp(18px,2.6vw,34px);background:linear-gradient(0deg,#070909 0%,rgba(7,9,9,.92) 78%,rgba(7,9,9,0) 100%);color:#fff;margin-top:-2px}
+.gp__no{font-family:var(--f-mono);font-size:12px;letter-spacing:.2em;color:var(--yellow)}
+.gp__name{margin-top:6px;font-size:clamp(23px,2.8vw,40px);font-weight:900;letter-spacing:.08em}
+.gp__desc{margin-top:8px;font-size:clamp(13.5px,1.1vw,15px);line-height:1.85;color:rgba(255,255,255,.86);max-width:44em}
+.gp__tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media (min-width:900px){
+  .gp__tabs{display:flex;flex-direction:column;gap:10px}
+  .gp__tab{flex:1}
+}
+.gp__tab{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:10px 14px;text-align:left;border:1px solid var(--line-d);color:rgba(255,255,255,.8);transition:background .2s,color .2s,border-color .2s}
+.gp__tab-no{font-family:var(--f-mono);font-size:12px;letter-spacing:.1em;color:var(--yellow)}
+.gp__tab-name{font-size:15px;font-weight:700;letter-spacing:.08em}
+.gp__tab:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.gp__tab[aria-selected="true"]{background:var(--yellow);border-color:var(--yellow);color:var(--ink)}
+.gp__tab[aria-selected="true"] .gp__tab-no{color:var(--ink)}
+.gp__tab::after{content:"";margin-left:auto;width:7px;height:7px;background:currentColor;transform:rotate(45deg);opacity:.55;flex:none}
+
+/* ===== 02 核心功能 ===== */
+.lore__slide{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;align-items:center}
+@media (min-width:900px){ .lore__slide{grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:clamp(24px,4vw,64px)} }
+.lore__fig{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:clamp(360px,44vw,560px);padding:clamp(20px,2.6vw,32px) clamp(16px,2.4vw,30px) 0;overflow:hidden;border:1px solid var(--line-l);background:
+  radial-gradient(70% 60% at 50% 38%,rgba(16,17,16,.06) 0%,rgba(16,17,16,0) 70%),
+  repeating-linear-gradient(0deg,rgba(16,17,16,.055) 0 1px,transparent 1px 48px),
+  linear-gradient(180deg,#e6e5de 0%,#d6d5cd 100%)}
+.lore__fig img{position:relative;z-index:1;width:min(100%,272px);height:auto;border-radius:24px 24px 0 0;border:1px solid rgba(16,17,16,.16);border-bottom:0;background:#fff;box-shadow:0 -12px 50px rgba(16,17,16,.22)}
+.lore__slide:not([hidden]) .lore__fig img{animation:gpIn .7s var(--ease)}
+.lore__fig figcaption{position:absolute;z-index:2;left:0;top:0;background:var(--ink);color:var(--yellow);font-family:var(--f-mono);font-size:10.5px;letter-spacing:.2em;padding:7px 12px}
+.lore__body{min-width:0}
+.lore__en{font-family:var(--f-mono);font-size:12px;letter-spacing:.3em;color:var(--muted-l)}
+.lore__name{margin-top:8px;font-size:clamp(32px,4vw,56px);font-weight:900;letter-spacing:.1em;line-height:1.1}
+.lore__name::after{content:"";display:block;width:56px;height:6px;background:var(--yellow);margin-top:14px}
+.lore__text{margin-top:20px;font-size:clamp(15px,1.25vw,17px);line-height:2;color:#2b2d2b;max-width:36em}
+.lore__meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.lore__meta span{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;border:1px solid var(--line-l);padding:5px 10px;color:var(--muted-l)}
+.lore__bar{margin-top:clamp(22px,3vw,36px);display:flex;align-items:center;flex-wrap:wrap;gap:12px 14px}
+.lore__tabs{display:flex;flex-wrap:wrap;gap:8px}
+.lore__tab{min-height:44px;padding:8px 18px;border:1px solid var(--line-l);font-size:14px;font-weight:700;letter-spacing:.1em;transition:background .2s,color .2s,border-color .2s}
+.lore__tab:hover{border-color:var(--ink)}
+.lore__tab[aria-selected="true"]{background:var(--ink);color:var(--yellow);border-color:var(--ink)}
+.lore__count{margin-left:auto;font-family:var(--f-mono);font-size:13px;letter-spacing:.1em;color:var(--muted-l);white-space:nowrap}
+.lore__count b{font-size:20px;color:var(--ink)}
+.lore__nav{display:flex;gap:8px}
+
+/* ===== 03 模型与接口 ===== */
+.specs{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media (min-width:820px){ .specs{grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,1.8vw,22px)} }
+.spec{position:relative;min-width:0;padding:clamp(22px,2.8vw,34px);border:1px solid var(--line-d);background:linear-gradient(180deg,rgba(255,255,255,.025) 0%,rgba(255,255,255,0) 70%);transition:border-color .2s,transform .2s var(--ease)}
+.spec:hover{border-color:rgba(255,250,0,.55);transform:translateY(-2px)}
+.spec__no{position:absolute;right:clamp(16px,2vw,24px);top:clamp(14px,1.8vw,22px);font-family:var(--f-mono);font-size:12px;letter-spacing:.16em;color:var(--yellow)}
+.spec__en{font-family:var(--f-disp);font-weight:700;font-size:clamp(15px,1.5vw,19px);letter-spacing:.14em;color:transparent;-webkit-text-stroke:.8px rgba(255,255,255,.5)}
+.spec__name{margin-top:8px;font-size:clamp(24px,2.5vw,36px);font-weight:900;letter-spacing:.04em;line-height:1.2;padding-right:40px}
+.spec__text{margin-top:14px;font-size:clamp(14px,1.1vw,15.5px);line-height:1.9;color:#c4c8c2;max-width:34em}
+.spec__chips{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px}
+.spec__chips li{font-family:var(--f-mono);font-size:11px;letter-spacing:.08em;padding:5px 10px;border:1px solid var(--line-d);color:#d6d9d4;white-space:nowrap}
+.spec__chips li:first-child{background:var(--yellow);border-color:var(--yellow);color:var(--ink);font-weight:700}
+.spec--wide{grid-column:1 / -1;display:grid;grid-template-columns:minmax(0,1fr);gap:22px;align-items:center}
+@media (min-width:900px){ .spec--wide{grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr)} }
+.spec--wide:hover{transform:none}
+.spec__code-h{display:flex;justify-content:space-between;gap:12px;font-family:var(--f-mono);font-size:11px;letter-spacing:.18em;color:var(--muted-d)}
+.spec__code pre{margin-top:14px;padding:clamp(14px,2vw,22px);overflow-x:auto;border:1px solid var(--line-d);background:#070909}
+.spec__code code{display:block;font-family:var(--f-mono);font-size:clamp(12px,1.15vw,14.5px);line-height:2.05;color:#f2f2ee;white-space:pre}
+.spec__code code em{font-style:normal;color:var(--muted-d)}
+.spec__code-n{margin-top:12px;font-size:12.5px;line-height:1.8;color:var(--muted-d)}
+.spec__aside{border-left:2px solid var(--yellow);padding-left:clamp(14px,2vw,22px)}
+.spec__aside b{display:block;font-family:var(--f-disp);font-weight:700;font-size:clamp(26px,3vw,46px);line-height:1;letter-spacing:.04em;color:#fff}
+.spec__aside span{display:block;margin-top:10px;font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--yellow)}
+.spec__aside p{margin-top:10px;font-size:13.5px;line-height:1.85;color:#c4c8c2}
+
+/* ===== 04 下载与开源 ===== */
+.dl{display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(20px,2.6vw,34px);align-items:start}
+@media (min-width:960px){ .dl{grid-template-columns:minmax(0,.96fr) minmax(0,1.04fr);gap:clamp(24px,3.4vw,52px)} }
+.dl__panel{border:1px solid var(--line-l);background:#f6f5f0}
+.dl__panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 20px;background:var(--ink);color:#fff}
+.dl__panel-h b{font-family:var(--f-disp);font-weight:700;letter-spacing:.16em;font-size:16px;color:var(--yellow)}
+.dl__panel-h span{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,.62)}
+.dl__rows{display:grid;grid-template-columns:minmax(0,1fr)}
+.dl__row{display:grid;grid-template-columns:minmax(88px,.32fr) minmax(0,1fr);gap:10px 16px;padding:14px 20px;border-top:1px solid var(--line-l);font-size:14px;line-height:1.7}
+.dl__row:first-child{border-top:0}
+.dl__row dt{font-family:var(--f-mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted-l);padding-top:2px}
+.dl__row dd{font-weight:600;color:var(--ink);word-break:break-word}
+.dl__row dd small{display:block;font-weight:400;font-size:12.5px;color:var(--muted-l);margin-top:2px}
+.dl__log{border-top:2px solid var(--ink)}
+.dl__log li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:6px 14px;padding:16px 2px;border-bottom:1px solid var(--line-l)}
+.dl__log-no{font-family:var(--f-mono);font-size:12px;letter-spacing:.08em;color:var(--muted-l);padding-top:3px}
+.dl__log b{display:block;font-size:clamp(15.5px,1.4vw,19px);font-weight:800;letter-spacing:.02em;line-height:1.5}
+.dl__log span{display:block;margin-top:4px;font-size:14px;line-height:1.85;color:#3c3f3c}
+.dl__log em{font-style:normal;font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;color:var(--muted-l);margin-left:8px;font-weight:400}
+.dl__gh{margin-top:clamp(24px,3.2vw,40px);position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:18px 28px;padding:clamp(22px,2.8vw,34px);background:var(--ink);color:#fff;overflow:hidden}
+.dl__gh::before{content:"";position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.04) 0 1px,transparent 1px 40px)}
+.dl__gh-copy{position:relative;z-index:1;min-width:0;flex:1 1 320px}
+.dl__gh-k{font-family:var(--f-mono);font-size:11px;letter-spacing:.22em;color:var(--yellow)}
+.dl__gh-t{margin-top:8px;font-size:clamp(22px,2.6vw,36px);font-weight:900;letter-spacing:.04em;line-height:1.25}
+.dl__gh-p{margin-top:10px;font-size:14px;line-height:1.85;color:#c4c8c2;max-width:42em}
+.dl__gh-a{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:12px}
+.dl__note{margin-top:16px;display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.8;color:var(--muted-l)}
+.dl__note::before{content:"";flex:none;width:9px;height:9px;background:var(--yellow);outline:1px solid var(--ink);margin-top:6px}
+.dl__note code{font-family:var(--f-mono);font-size:12px;background:rgba(16,17,16,.07);padding:1px 5px}
+
+/* ===== 页脚 ===== */
+.foot{position:relative;overflow:hidden;background:#0b0c0c;color:var(--paper);padding-top:clamp(52px,7vw,92px)}
+.foot__slogan{font-family:var(--f-disp);font-weight:700;font-size:clamp(30px,5.6vw,84px);line-height:.98;letter-spacing:.04em;color:#fff}
+.foot__slogan span{color:var(--yellow)}
+.foot__cn{margin-top:14px;font-size:clamp(15px,1.5vw,20px);letter-spacing:.4em;color:var(--yellow);font-weight:700}
+.foot__nav{margin-top:clamp(22px,3vw,38px);display:flex;flex-wrap:wrap;gap:4px 26px}
+.foot__nav a{display:inline-block;padding:8px 0;font-size:14px;color:rgba(255,255,255,.72)}
+.foot__nav a:hover{color:var(--yellow)}
+.foot__nav a.is-ext{color:var(--yellow)}
+.foot__base{margin-top:clamp(22px,3vw,36px);display:flex;justify-content:space-between;gap:12px 30px;flex-wrap:wrap;border-top:1px solid var(--line-d);padding-block:18px;font-size:12px;color:var(--muted-d);line-height:1.7}
+.foot__mono{font-family:var(--f-mono);letter-spacing:.14em;font-size:11px;white-space:nowrap}
+.foot__ghost{margin-top:6px;margin-bottom:-.14em;font-family:var(--f-disp);font-weight:700;font-size:clamp(86px,20.5vw,330px);line-height:.78;letter-spacing:.02em;color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.2);white-space:nowrap;text-align:center;pointer-events:none;user-select:none}
+
+/* ===== 回到顶部 ===== */
+.totop{position:fixed;right:clamp(14px,2vw,28px);bottom:clamp(14px,2vw,28px);z-index:90;width:48px;height:48px;display:grid;place-items:center;background:var(--yellow);color:var(--ink);border:1px solid var(--ink);opacity:0;visibility:hidden;transform:translateY(10px);transition:opacity .25s,transform .25s,visibility .25s,background .2s}
+.totop.is-show{opacity:1;visibility:visible;transform:none}
+.totop:hover{background:#fff}
+.totop svg{width:20px;height:20px}
+.totop:focus-visible{outline-color:var(--ink);outline-offset:2px}
+
+/* ===== 桌面导航 ===== */
+@media (min-width:981px){
+  .burger{display:none}
+  .nav{position:static;width:auto;height:auto;background:none;border:0;padding:0;overflow:visible;flex-direction:row;align-items:center;justify-content:flex-end;gap:clamp(4px,1.4vw,26px);transform:none;visibility:visible;transition:none}
+  .hdr.is-menu::before{display:none}
+  .nav__a{position:relative;padding:10px 2px;font-size:14px;font-weight:500;letter-spacing:.06em;color:rgba(255,255,255,.76);border-bottom:0;white-space:nowrap;transition:color .2s}
+  .nav__a::after{content:"";position:absolute;left:0;right:0;bottom:2px;height:2px;background:var(--yellow);transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease)}
+  .nav__a:hover{color:#fff}
+  .nav__a.is-current{color:var(--yellow)}
+  .nav__a.is-current::after{transform:scaleX(1)}
+  .nav__a--gh{color:var(--yellow);padding:8px 14px;border:1px solid rgba(255,250,0,.6);border-radius:0}
+  .nav__a--gh::after{display:none}
+  .nav__a--gh:hover{background:var(--yellow);color:var(--ink);border-color:var(--yellow)}
+}
+</style>
+<noscript><style>.boot{display:none}.reveal{opacity:1;transform:none}</style></noscript>
+</head>
+<body>
+<a class="skip" href="#ui">跳到主要内容</a>
+
+<!-- ===== 开屏加载：同款终末地官网样式，进度条按资源真实加载 ===== -->
+<div class="boot" id="boot" role="status" aria-live="polite" title="点击跳过">
+  <div class="boot__in">
+    <div class="boot__brand">
+      <img class="boot__mark" src="assets/brand-512.png" alt="">
+      <div class="boot__txt">
+        <p class="boot__en">INVELTA</p>
+        <p class="boot__cn">本地大模型 · 聊天与酒馆</p>
+      </div>
+    </div>
+    <p class="boot__pct"><span id="bootPct">0</span><small>%</small></p>
+    <div class="boot__meter"><span id="bootBar"></span></div>
+    <p class="boot__row"><span>LOCAL MODEL / ON-DEVICE / ANDROID</span><span id="bootState">Loading…</span></p>
+  </div>
+</div>
+
+<!-- ===== 顶部导航 ===== -->
+<header class="hdr" id="hdr">
+  <div class="hdr__in wrap">
+    <a class="brand" href="#home" aria-label="INVELTA · 返回首页">
+      <img class="brand__mark" src="assets/brand-512.png" alt="">
+      <span class="brand__txt"><span class="brand__top">LOCAL MODEL</span><span class="brand__cn">INVELTA</span><span class="brand__en">OFFLINE · CHAT · TAVERN</span></span>
+    </a>
+    <nav class="nav" id="nav" aria-label="主导航">
+      <a class="nav__a" href="#home" data-spy="home">首页</a>
+      <a class="nav__a" href="#ui" data-spy="ui">界面</a>
+      <a class="nav__a" href="#features" data-spy="features">功能</a>
+      <a class="nav__a" href="#model" data-spy="model">模型与接口</a>
+      <a class="nav__a" href="#download" data-spy="download">下载</a>
+      <a class="nav__a nav__a--gh" href="https://github.com/SchoolDays831/INVELTA" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav" aria-label="打开导航菜单"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<main>
+<!-- ===== 首屏 ===== -->
+<section class="hero" id="home" aria-label="首页主视觉">
+  <div class="hero__grid" aria-hidden="true"></div>
+  <div class="hero__mark" aria-hidden="true"><img src="assets/brand-512.png" alt=""></div>
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="hero__frame" aria-hidden="true"><i class="tl"></i><i class="tr"></i><i class="bl"></i><i class="br"></i></div>
+  <p class="hero__rec" aria-hidden="true"><span>INVELTA</span><span><i class="dot"></i>[ REC ]</span></p>
+  <p class="hero__side" aria-hidden="true">INVELTA — LOCAL MODEL — CHAT / TAVERN — ANDROID · ARM64 · ARMV7</p>
+  <div class="hero__content wrap">
+    <p class="hero__kicker"><i></i>INVELTA // LOCAL MODEL</p>
+    <h1 class="hero__logo">
+      <span class="hero__logo-cn">手机上的本地大模型</span>
+      <span class="hero__logo-big">INVELTA</span>
+      <span class="hero__logo-en">OFFLINE · CHAT · TAVERN</span>
+    </h1>
+    <p class="hero__slogan">把模型装进手机 <span>离线也能聊</span></p>
+    <p class="hero__en">ON-DEVICE INFERENCE / NO CLOUD REQUIRED</p>
+    <div class="hero__cta">
+      <a class="btn btn--signal" href="https://github.com/SchoolDays831/INVELTA" target="_blank" rel="noopener">在 GitHub 查看</a>
+      <a class="btn btn--ghost" href="#ui">浏览界面</a>
+    </div>
+  </div>
+  <div class="hero__foot">
+    <div class="hero__foot-in wrap">
+      <span class="hero__tag">INVELTA // ANDROID 8.0+ · ARM64-V8A + ARMEABI-V7A</span>
+      <a class="hero__scroll" href="#ui"><i></i>SCROLL</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 黄色跑马灯 ===== -->
+<div class="ticker" aria-hidden="true">
+  <div class="ticker__track">
+    <div class="ticker__grp">
+      <span class="ticker__i">INVELTA</span>
+      <span class="ticker__i">本地大模型</span>
+      <span class="ticker__i">CHAT / TAVERN</span>
+      <span class="ticker__i">离线可用</span>
+      <span class="ticker__i">CHARACTER CARDS</span>
+      <span class="ticker__i">OPENAI COMPATIBLE API</span>
+      <span class="ticker__i">MIT OPEN SOURCE</span>
+    </div>
+    <div class="ticker__grp">
+      <span class="ticker__i">INVELTA</span>
+      <span class="ticker__i">本地大模型</span>
+      <span class="ticker__i">CHAT / TAVERN</span>
+      <span class="ticker__i">离线可用</span>
+      <span class="ticker__i">CHARACTER CARDS</span>
+      <span class="ticker__i">OPENAI COMPATIBLE API</span>
+      <span class="ticker__i">MIT OPEN SOURCE</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 01 界面 ===== -->
+<section class="sec sec--dark" id="ui" aria-labelledby="ui-title">
+  <span class="ghost" aria-hidden="true">INTERFACE</span>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="sec-idx"><span class="sec-idx__slash">//</span>01<span class="sec-idx__en">INTERFACE</span></p>
+      <h2 class="sec-title" id="ui-title">两套界面</h2>
+      <p class="sec-lead">默认是工业编辑风的「终末地」——纸白与烟黑为底，信号黄只留给选中与行动；也可以随时切到留白的「简约」。两套界面共享聊天与酒馆两种模式，切换时播放同款加载动画。</p>
+    </header>
+    <div class="gp">
+      <div class="gp__grid">
+        <div class="gp__view">
+          <article class="gp__slide" id="ui-slide-0" role="tabpanel" aria-labelledby="ui-tab-0">
+            <div class="screen"><img src="assets/ui_endfield_chat.png" alt="终末地风格聊天界面：纸白底、信号黄选中页签、带左缘线的助手回复"></div>
+            <div class="gp__cap">
+              <p class="gp__no">01 / 04 · ENDFIELD STYLE</p>
+              <h3 class="gp__name">终末地 · 聊天</h3>
+              <p class="gp__desc">纸白与烟黑为底，信号黄只留给选中页签与主要行动；助手回复是带左缘线的正文块，用户回复是墨色块，等高线底图随对话生成缓缓铺开。</p>
+            </div>
+          </article>
+          <article class="gp__slide" id="ui-slide-1" role="tabpanel" aria-labelledby="ui-tab-1" hidden>
+            <div class="screen"><img src="assets/ui_endfield_tavern.png" alt="终末地风格酒馆界面：角色房间栏、编辑与新对话按钮、角色台词"></div>
+            <div class="gp__cap">
+              <p class="gp__no">02 / 04 · TAVERN ROOM</p>
+              <h3 class="gp__name">终末地 · 酒馆</h3>
+              <p class="gp__desc">角色卡式对话：顶部房间栏显示角色名与设定，开场白先声夺人；每张卡独立保存对话，可编辑、改名、删除，也可随时新开一段。</p>
+            </div>
+          </article>
+          <article class="gp__slide" id="ui-slide-2" role="tabpanel" aria-labelledby="ui-tab-2" hidden>
+            <div class="screen"><img src="assets/ui_plain_chat.png" alt="简约风格聊天界面：白底、居中标题、浅灰药丸用户消息与底部标签栏"></div>
+            <div class="gp__cap">
+              <p class="gp__no">03 / 04 · PLAIN STYLE</p>
+              <h3 class="gp__name">简约 · 聊天</h3>
+              <p class="gp__desc">留白界面：无气泡的正文块、浅灰药丸用户消息、居中标题与底部「聊天 / 酒馆 / 设置」标签栏；强调色跟随壁纸做莫奈取色。</p>
+            </div>
+          </article>
+          <article class="gp__slide" id="ui-slide-3" role="tabpanel" aria-labelledby="ui-tab-3" hidden>
+            <div class="screen"><img src="assets/ui_plain_tavern.png" alt="简约风格酒馆界面：白底黑字、药丸输入框与底部导航"></div>
+            <div class="gp__cap">
+              <p class="gp__no">04 / 04 · PLAIN TAVERN</p>
+              <h3 class="gp__name">简约 · 酒馆</h3>
+              <p class="gp__desc">同样的角色卡与对话，换成清爽的白底黑字；输入框是药丸，发送键是圆钮，底部标签栏一键切换聊天与酒馆。</p>
+            </div>
+          </article>
+        </div>
+        <div class="gp__tabs" role="tablist" aria-label="界面样式切换">
+          <button class="gp__tab" type="button" role="tab" id="ui-tab-0" aria-selected="true" aria-controls="ui-slide-0"><span class="gp__tab-no">01</span><span class="gp__tab-name">终末地 · 聊天</span></button>
+          <button class="gp__tab" type="button" role="tab" id="ui-tab-1" aria-selected="false" aria-controls="ui-slide-1" tabindex="-1"><span class="gp__tab-no">02</span><span class="gp__tab-name">终末地 · 酒馆</span></button>
+          <button class="gp__tab" type="button" role="tab" id="ui-tab-2" aria-selected="false" aria-controls="ui-slide-2" tabindex="-1"><span class="gp__tab-no">03</span><span class="gp__tab-name">简约 · 聊天</span></button>
+          <button class="gp__tab" type="button" role="tab" id="ui-tab-3" aria-selected="false" aria-controls="ui-slide-3" tabindex="-1"><span class="gp__tab-no">04</span><span class="gp__tab-name">简约 · 酒馆</span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 02 核心功能 ===== -->
+<section class="sec sec--light" id="features" aria-labelledby="feat-title">
+  <span class="ghost" aria-hidden="true">FEATURES</span>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="sec-idx"><span class="sec-idx__slash">//</span>02<span class="sec-idx__en">FEATURES</span></p>
+      <h2 class="sec-title" id="feat-title">核心功能</h2>
+      <p class="sec-lead">不预置任何人物，不登录也能用。聊天、酒馆、联网搜索与个性化设置全部围绕一个跑在本机的模型展开。</p>
+    </header>
+    <div class="lore">
+      <article class="lore__slide" id="feat-slide-0" role="tabpanel" aria-labelledby="feat-tab-0">
+        <figure class="lore__fig">
+          <img src="assets/ui_endfield_markdown.png" alt="聊天中的 Markdown 回复：标题、列表、代码块、表格与链接">
+          <figcaption>INVELTA // CHAT</figcaption>
+        </figure>
+        <div class="lore__body">
+          <p class="lore__en">CHAT</p>
+          <h3 class="lore__name">聊天</h3>
+          <p class="lore__text">本地模型逐字流式输出，回复按 Markdown 排版——标题、列表、代码块、表格、引用与链接；支持停止生成、重试与多会话对话记录抽屉。助手消息下方带 复制 / 赞 / 踩 / 分享，长对话自动分页渲染。</p>
+          <p class="lore__meta"><span>流式输出</span><span>Markdown</span><span>多会话</span><span>对话记录抽屉</span></p>
+        </div>
+      </article>
+      <article class="lore__slide" id="feat-slide-1" role="tabpanel" aria-labelledby="feat-tab-1" hidden>
+        <figure class="lore__fig">
+          <img src="assets/ui_endfield_cards.png" alt="酒馆角色卡列表：新建角色卡与导入角色卡按钮">
+          <figcaption>INVELTA // TAVERN</figcaption>
+        </figure>
+        <div class="lore__body">
+          <p class="lore__en">TAVERN</p>
+          <h3 class="lore__name">酒馆</h3>
+          <p class="lore__text">首次打开酒馆是空的——新建空白卡，或导入 SillyTavern V2/V3 的 JSON / PNG 角色卡（读取内嵌的角色数据）。名字、简介、性格、场景、开场白与示例对话都能编辑，支持 {{user}}、{{char}} 等宏；每张卡独立保存对话，可更换头像。</p>
+          <p class="lore__meta"><span>角色卡</span><span>SillyTavern 导入</span><span>独立对话</span><span>自定义头像</span></p>
+        </div>
+      </article>
+      <article class="lore__slide" id="feat-slide-2" role="tabpanel" aria-labelledby="feat-tab-2" hidden>
+        <figure class="lore__fig">
+          <img src="assets/ui_endfield_websearch.png" alt="开启联网搜索后的回答：带编号的引用来源列在回复下方">
+          <figcaption>INVELTA // WEB SEARCH</figcaption>
+        </figure>
+        <div class="lore__body">
+          <p class="lore__en">WEB SEARCH</p>
+          <h3 class="lore__name">联网搜索</h3>
+          <p class="lore__text">输入区的可选开关，默认关闭。开启后由原生层向 Tavily 检索最多 5 条摘要，按上下文预算拼进提示词；回复用 [1] 这样的编号标注来源，并在下方列出可点的来源列表。模型遇到不认识的人名或作品时，也会先发起检索再据实作答；搜索失败时按纯本地回答，不补造来源。</p>
+          <p class="lore__meta"><span>Tavily</span><span>来源编号</span><span>默认关闭</span><span>自定义 API Key</span></p>
+        </div>
+      </article>
+      <article class="lore__slide" id="feat-slide-3" role="tabpanel" aria-labelledby="feat-tab-3" hidden>
+        <figure class="lore__fig">
+          <img src="assets/ui_plain_bg.png" alt="简约风格聊天界面，使用自定义聊天背景图">
+          <figcaption>INVELTA // LOCAL</figcaption>
+        </figure>
+        <div class="lore__body">
+          <p class="lore__en">LOCAL &amp; PERSONAL</p>
+          <h3 class="lore__name">本地与个性化</h3>
+          <p class="lore__text">对话、角色卡与设置全部保存在手机本地的 localStorage 里，不上传、没有统计与广告 SDK，界面本体不联网。可换自定义聊天背景、跟随壁纸的莫奈取色、深浅色与省电 / 灵动两档动效；设置 → 界面音效 提供三段提示音（开机进入桌面 / 锁屏 / 断开电源）与一个总开关。</p>
+          <p class="lore__meta"><span>仅存本机</span><span>自定义背景</span><span>莫奈取色</span><span>界面音效</span></p>
+        </div>
+      </article>
+      <div class="lore__bar">
+        <div class="lore__tabs" role="tablist" aria-label="功能条目">
+          <button class="lore__tab" type="button" role="tab" id="feat-tab-0" aria-selected="true" aria-controls="feat-slide-0" data-feat="0">聊天</button>
+          <button class="lore__tab" type="button" role="tab" id="feat-tab-1" aria-selected="false" aria-controls="feat-slide-1" data-feat="1" tabindex="-1">酒馆</button>
+          <button class="lore__tab" type="button" role="tab" id="feat-tab-2" aria-selected="false" aria-controls="feat-slide-2" data-feat="2" tabindex="-1">联网搜索</button>
+          <button class="lore__tab" type="button" role="tab" id="feat-tab-3" aria-selected="false" aria-controls="feat-slide-3" data-feat="3" tabindex="-1">本地与个性化</button>
+        </div>
+        <span class="lore__count" aria-live="polite"><b id="featNow">01</b> / 04</span>
+        <div class="lore__nav">
+          <button class="ctl" type="button" data-feat-nav="prev" aria-label="上一条功能"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+          <button class="ctl" type="button" data-feat-nav="next" aria-label="下一条功能"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 03 模型与接口 ===== -->
+<section class="sec sec--dark" id="model" aria-labelledby="model-title">
+  <span class="ghost" aria-hidden="true">MODEL</span>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="sec-idx"><span class="sec-idx__slash">//</span>03<span class="sec-idx__en">MODEL &amp; API</span></p>
+      <h2 class="sec-title" id="model-title">模型与接口</h2>
+      <p class="sec-lead">内置一个离线小模型，也可以按需下载更大的角色扮演模型；想连云端或把手机当成本地 API 服务器，都在设置里一键切换。</p>
+    </header>
+    <div class="specs">
+      <article class="spec reveal">
+        <p class="spec__no">01</p>
+        <p class="spec__en">BUILT-IN</p>
+        <h3 class="spec__name">Qwen3.5-0.8B</h3>
+        <p class="spec__text">内置 Q4_K_M 量化模型（约 508 MB），随 APK 分发；首次启动解压到本机，由 llama.cpp 在手机 CPU 上推理，开飞行模式也能聊。4 位量化、体积小，适合写提纲、改句子与日常问答。</p>
+        <ul class="spec__chips"><li>离线可用</li><li>508 MB</li><li>llama.cpp CPU 推理</li></ul>
+      </article>
+      <article class="spec reveal">
+        <p class="spec__no">02</p>
+        <p class="spec__en">DOWNLOADABLE</p>
+        <h3 class="spec__name">Qwen3.5-2B-magic-RP</h3>
+        <p class="spec__text">面向角色扮演的 2B 模型（约 1.27 GB），在应用内模型库按需下载，与内置模型一键切换。为它单独配置了采样参数，酒馆模式下自动追加第三人称旁白与「」台词规则。</p>
+        <ul class="spec__chips"><li>约 1.27 GB</li><li>角色扮演</li><li>酒馆旁白规则</li></ul>
+      </article>
+      <article class="spec reveal">
+        <p class="spec__no">03</p>
+        <p class="spec__en">CLOUD ENDPOINT</p>
+        <h3 class="spec__name">自定义 OpenAI 兼容接口</h3>
+        <p class="spec__text">设置 → 云端模型 填入接口地址、API Key 与模型名，打开开关后对话改走 /chat/completions（SSE 流式）；「测试连接」会拉取 /models 列出可用模型。地址与 Key 只保存在本机，原生层负责发请求。</p>
+        <ul class="spec__chips"><li>OpenAI 兼容</li><li>SSE 流式</li><li>Key 只存本机</li></ul>
+      </article>
+      <article class="spec reveal">
+        <p class="spec__no">04</p>
+        <p class="spec__en">LOCAL API</p>
+        <h3 class="spec__name">本地 API 端口</h3>
+        <p class="spec__text">可选、可关，默认只监听 127.0.0.1:8787；局域网访问需手动开启并提示风险。另外可调线程数与上下文长度（512–2048），32 位或低内存设备首次启动会自动采用 2 线程 / 1024 上下文。</p>
+        <ul class="spec__chips"><li>127.0.0.1:8787</li><li>可选开启</li><li>低配机 2 线程 / 1024 上下文</li></ul>
+      </article>
+      <aside class="spec spec--wide reveal">
+        <div class="spec__code">
+          <p class="spec__code-h"><span>// API ENDPOINTS</span><span>OPENAI COMPATIBLE</span></p>
+          <pre><code>POST /v1/chat/completions   <em>// JSON 或 SSE 流式</em>
+GET  /v1/models
+GET  /v1/models/{id}
+GET  /health</code></pre>
+          <p class="spec__code-n">单次请求可用 X-DSHGO-Unrestricted: 1/0 请求头或 unrestricted 字段覆盖全局开关；接口不校验 Key（任何非空值都接受），请只在可信网络下使用。</p>
+        </div>
+        <div class="spec__aside">
+          <b>OPENAI<br>COMPATIBLE</b>
+          <span>// LOCALHOST · PORT 8787</span>
+          <p>任何支持自定义 Base URL 的 OpenAI 客户端都能接入：Base URL 填 http://127.0.0.1:8787/v1，模型名填 qwen3.5-0.8b。</p>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 04 下载与开源 ===== -->
+<section class="sec sec--light" id="download" aria-labelledby="dl-title">
+  <span class="ghost" aria-hidden="true">SOURCE</span>
+  <div class="wrap">
+    <header class="sec-head reveal">
+      <p class="sec-idx"><span class="sec-idx__slash">//</span>04<span class="sec-idx__en">DOWNLOAD &amp; SOURCE</span></p>
+      <h2 class="sec-title" id="dl-title">下载与开源</h2>
+      <p class="sec-lead">源码、文档、构建脚本与本站点都在 GitHub 上公开。这个安装包不依赖应用商店、不需要账号，安装后离线可用。</p>
+    </header>
+    <div class="dl">
+      <div class="dl__panel reveal">
+        <div class="dl__panel-h"><b>INSTALL / 安装信息</b><span>V2.0.0 · VERSION CODE 24</span></div>
+        <dl class="dl__rows">
+          <div class="dl__row"><dt>安装包</dt><dd>INVELTA-v2.0.0-arm32-arm64.apk<small>约 514.5 MB（内置 508 MB 离线模型，首次启动解压）</small></dd></div>
+          <div class="dl__row"><dt>系统</dt><dd>Android 8.0+（minSdk 26）<small>ARM：arm64-v8a + armeabi-v7a，32 位与 64 位同一安装包</small></dd></div>
+          <div class="dl__row"><dt>内核</dt><dd>系统 WebView<small>兼容旧版 WebView，Android 9 也能正常显示；界面本体不联网</small></dd></div>
+          <div class="dl__row"><dt>权限</dt><dd>仅 android.permission.INTERNET<small>用于可选的模型下载、联网搜索与本地 API；没有统计或广告 SDK</small></dd></div>
+          <div class="dl__row"><dt>升级</dt><dd>包名 com.dshgo.lite · 与旧版签名一致<small>可直接覆盖安装，旧版本的聊天记录自动迁移</small></dd></div>
+        </dl>
+      </div>
+      <div class="reveal">
+        <ol class="dl__log">
+          <li><span class="dl__log-no">01</span><div><b>换回系统 WebView 内核<em>V2.0.0</em></b><span>GeckoView 内核在部分机型上过于卡顿、打开都慢；改回系统 WebView 后启动更快、内存更省，Android 9 与旧版 WebView 同样可用。</span></div></li>
+          <li><span class="dl__log-no">02</span><div><b>修复内置提示音<em>V2.0.0</em></b><span>assets/sfx 下的三段 MP3 改为不压缩存放，原生 MediaPlayer 可以通过 AssetFileDescriptor 正常播放「开机进入桌面 / 锁屏 / 断开电源」。</span></div></li>
+          <li><span class="dl__log-no">03</span><div><b>模式切换加载动画<em>V2.0.0</em></b><span>聊天 ↔ 酒馆切换时播放与本站同款的开屏动画：莫比乌斯光环 Logo、大号百分比与信号黄进度条，百分比按真实切换阶段推进。</span></div></li>
+          <li><span class="dl__log-no">04</span><div><b>原有能力保持一致<em>V2.0.0</em></b><span>内置 Qwen3.5-0.8B 离线模型、酒馆角色卡导入、联网搜索、云端接口与本地 OpenAI 兼容 API 与上一版相同。</span></div></li>
+        </ol>
+        <p class="dl__note">为控制仓库体积，约 508 MB 的内置模型与 514 MB 的安装包不随源码提交；克隆后运行 <code>scripts/fetch-model.ps1</code> 拉取模型，再用 <code>scripts/build.ps1</code> 一键打包（需要 JDK 17+ 与 Android SDK build-tools 35）。</p>
+      </div>
+    </div>
+    <div class="dl__gh reveal">
+      <div class="dl__gh-copy">
+        <p class="dl__gh-k">// OPEN SOURCE ON GITHUB</p>
+        <p class="dl__gh-t">源码、文档与本站，全部开源</p>
+        <p class="dl__gh-p">MIT 许可证，欢迎 Star、提 Issue 或直接提交 PR。仓库内含完整 Android 工程、原生 JNI 源码、界面与构建脚本，以及每次更新的验证记录。</p>
+      </div>
+      <div class="dl__gh-a">
+        <a class="btn btn--signal" href="https://github.com/SchoolDays831/INVELTA" target="_blank" rel="noopener">GitHub 仓库</a>
+        <a class="btn btn--line" href="https://github.com/SchoolDays831/INVELTA/blob/main/LICENSE" target="_blank" rel="noopener">MIT 许可证</a>
+        <a class="btn btn--line" href="https://github.com/SchoolDays831/INVELTA/issues" target="_blank" rel="noopener">Issues</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<!-- ===== 页脚 ===== -->
+<footer class="foot">
+  <div class="wrap">
+    <p class="foot__slogan">INVELTA <span>/</span><br>LOCAL MODEL</p>
+    <p class="foot__cn">把模型装进手机</p>
+    <nav class="foot__nav" aria-label="页脚导航">
+      <a href="#home">首页</a>
+      <a href="#ui">界面</a>
+      <a href="#features">功能</a>
+      <a href="#model">模型与接口</a>
+      <a href="#download">下载与开源</a>
+      <a class="is-ext" href="https://github.com/SchoolDays831/INVELTA" target="_blank" rel="noopener">GitHub 仓库</a>
+    </nav>
+    <div class="foot__base">
+      <p>© 2026 INVELTA contributors · 以 MIT 许可证开源。界面风格参照 <a href="https://github.com/icaruszezen/endfield-ui" target="_blank" rel="noopener" style="text-decoration:underline">endfield-ui</a>（MIT）公开的设计原则实现，不含《明日方舟：终末地》官方素材；相关商标与素材权利归鹰角网络所有。</p>
+      <p class="foot__mono">INVELTA // LOCAL MODEL · CHAT · TAVERN</p>
+    </div>
+  </div>
+  <p class="foot__ghost" aria-hidden="true">INVELTA</p>
+</footer>
+
+<button class="totop" id="totop" type="button" aria-label="回到顶部"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"/></svg></button>
+
+<script>
+(function () {
+  'use strict';
+  var doc = document, root = document.documentElement;
+  root.classList.remove('no-js');
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
+  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  var raf = window.requestAnimationFrame ? window.requestAnimationFrame.bind(window) : function (fn) { return setTimeout(function () { fn(Date.now()); }, 16); };
+
+  /* --- 开屏加载：真进度 ---
+     进度 = 页面图片资源实际结算比例（86%）+ 字库就绪（7%）+ window load（7%）。
+     数字与进度条只向已真实完成的进度目标做平滑补间，不会超过真实进度；
+     100% 只在所有图片、字体与 load 事件都完成后才出现。 */
+  var boot = $('#boot');
+  function bootDone() {
+    if (!boot || boot.classList.contains('is-done')) return;
+    boot.classList.add('is-done');
+    root.classList.remove('is-booting');
+    setTimeout(function () { if (boot && boot.parentNode) boot.parentNode.removeChild(boot); }, 700);
+  }
+  if (boot) {
+    if (reduce.matches) { bootDone(); }
+    else {
+      root.classList.add('is-booting');
+      var pctEl = $('#bootPct'), barEl = $('#bootBar'), stateEl = $('#bootState');
+      var srcs = [], seen = {};
+      Array.prototype.forEach.call(doc.images, function (im) {
+        var s = im.getAttribute('src');
+        if (s && !seen[s]) { seen[s] = 1; srcs.push(s); }
+      });
+      var total = srcs.length, settled = 0, target = 0, shown = 0, finished = false;
+      var fontsDone = false, pageDone = (doc.readyState === 'complete');
+      var t0 = Date.now(), MIN_MS = 1100;
+
+      function computeTarget() {
+        var assetsPart = total ? (settled / total) * 86 : 86;
+        return Math.min(100, assetsPart + (fontsDone ? 7 : 0) + (pageDone ? 7 : 0));
+      }
+      function commit() {
+        var t = computeTarget();
+        if (t > target) target = t;
+        if (stateEl && !finished) {
+          if (settled < total) stateEl.textContent = 'Loading assets ' + pad(settled) + ' / ' + pad(total);
+          else if (!fontsDone) stateEl.textContent = 'Loading fonts…';
+          else if (!pageDone) stateEl.textContent = 'Finalizing…';
+          else stateEl.textContent = 'Ready';
+        }
+      }
+      function frame() {
+        if (finished) return;
+        var d = target - shown;
+        if (d > 0.01) {
+          shown += Math.max(d * 0.085, 0.3);
+          if (shown > target) shown = target;
+        }
+        pctEl.textContent = String(Math.floor(shown + 1e-6));
+        barEl.style.width = shown.toFixed(1) + '%';
+        var elapsed = Date.now() - t0;
+        if (target >= 100 && shown >= 99.6 && elapsed >= MIN_MS) {
+          finished = true;
+          shown = 100;
+          pctEl.textContent = '100';
+          barEl.style.width = '100%';
+          if (stateEl) stateEl.textContent = 'Ready';
+          setTimeout(bootDone, 280);
+          return;
+        }
+        raf(frame);
+      }
+      commit();
+      raf(frame);
+
+      srcs.forEach(function (src) {
+        var probe = new Image();
+        var settle = function () { settled++; commit(); };
+        probe.onload = settle;
+        probe.onerror = settle;
+        probe.src = src;
+      });
+      if (!total) { committedNoImg(); }
+      function committedNoImg() { settled = 0; commit(); }
+
+      try {
+        if (doc.fonts && doc.fonts.ready && typeof doc.fonts.ready.then === 'function') {
+          doc.fonts.ready.then(function () { fontsDone = true; commit(); }, function () { fontsDone = true; commit(); });
+        } else { fontsDone = true; commit(); }
+      } catch (e) { fontsDone = true; commit(); }
+
+      if (!pageDone) {
+        window.addEventListener('load', function () { pageDone = true; commit(); });
+      }
+
+      /* 点击可跳过；另有 12 秒兜底，避免网络异常时把人困在开屏页 */
+      boot.addEventListener('click', function () { if (!finished) { finished = true; bootDone(); } });
+      setTimeout(function () { if (!finished) { finished = true; bootDone(); } }, 12000);
+    }
+  }
+
+  /* --- 顶部导航：滚动状态、滚动监听、回到顶部、首屏视差 --- */
+  var hdr = $('#hdr'), totop = $('#totop'), heroMark = $('.hero__mark');
+  var secIds = ['home', 'ui', 'features', 'model', 'download'];
+  var secEls = secIds.map(function (id) { return doc.getElementById(id); });
+  var navLinks = $$('.nav__a');
+  var ticking = false;
+  function onScroll() {
+    var y = window.pageYOffset || root.scrollTop;
+    if (!hdr.classList.contains('is-menu')) {
+      hdr.classList.toggle('is-solid', y > 40);
+    }
+    if (totop) totop.classList.toggle('is-show', y > 640);
+    if (heroMark && !reduce.matches) {
+      heroMark.style.transform = 'translate3d(0,' + Math.min(y * 0.12, 90).toFixed(1) + 'px,0)';
+    }
+    var cur = secIds[0];
+    for (var i = 0; i < secEls.length; i++) {
+      if (secEls[i] && secEls[i].offsetTop - 150 <= y) cur = secIds[i];
+    }
+    for (var j = 0; j < navLinks.length; j++) {
+      var a = navLinks[j], spy = a.getAttribute('data-spy');
+      if (!spy) continue;
+      var on = spy === cur;
+      a.classList.toggle('is-current', on);
+      if (on) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current');
+    }
+    ticking = false;
+  }
+  function requestScroll() { if (!ticking) { ticking = true; raf(onScroll); } }
+  window.addEventListener('scroll', requestScroll, { passive: true });
+  window.addEventListener('resize', requestScroll);
+  onScroll();
+
+  /* --- 移动端菜单 --- */
+  var burger = $('#burger'), nav = $('#nav');
+  function closeMenu() {
+    hdr.classList.remove('is-menu');
+    burger.setAttribute('aria-expanded', 'false');
+    burger.setAttribute('aria-label', '打开导航菜单');
+    doc.body.classList.remove('menu-open');
+    requestScroll();
+  }
+  function openMenu() {
+    hdr.classList.add('is-menu', 'is-solid');
+    burger.setAttribute('aria-expanded', 'true');
+    burger.setAttribute('aria-label', '关闭导航菜单');
+    doc.body.classList.add('menu-open');
+  }
+  if (burger) {
+    burger.addEventListener('click', function () {
+      if (hdr.classList.contains('is-menu')) closeMenu(); else openMenu();
+    });
+  }
+  navLinks.forEach(function (a) { a.addEventListener('click', closeMenu); });
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && hdr.classList.contains('is-menu')) { closeMenu(); burger.focus(); }
+  });
+  window.addEventListener('resize', function () {
+    if (window.innerWidth > 980 && hdr.classList.contains('is-menu')) closeMenu();
+  });
+
+  /* --- 进入视口显形 --- */
+  var reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
+    reveals.forEach(function (el) { io.observe(el); });
+  } else {
+    reveals.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* --- 01 界面切换 --- */
+  var uiSlides = $$('.gp__slide'), uiTabs = $$('.gp__tab'), uiIdx = 0;
+  function setUi(i) {
+    uiIdx = (i + uiSlides.length) % uiSlides.length;
+    uiSlides.forEach(function (s, k) { s.hidden = k !== uiIdx; });
+    uiTabs.forEach(function (t, k) {
+      t.setAttribute('aria-selected', k === uiIdx ? 'true' : 'false');
+      t.tabIndex = k === uiIdx ? 0 : -1;
+    });
+  }
+  uiTabs.forEach(function (t, k) {
+    t.addEventListener('click', function () { setUi(k); });
+    t.addEventListener('keydown', function (e) {
+      var key = e.key;
+      if (key === 'ArrowDown' || key === 'ArrowRight') { e.preventDefault(); setUi(uiIdx + 1); uiTabs[uiIdx].focus(); }
+      if (key === 'ArrowUp' || key === 'ArrowLeft') { e.preventDefault(); setUi(uiIdx - 1); uiTabs[uiIdx].focus(); }
+    });
+  });
+  if (uiSlides.length) setUi(0);
+
+  /* --- 02 核心功能切换 --- */
+  var featSlides = $$('.lore__slide'), featTabs = $$('.lore__tab'), featNow = $('#featNow'), featIdx = 0;
+  function setFeat(i) {
+    featIdx = (i + featSlides.length) % featSlides.length;
+    featSlides.forEach(function (s, k) { s.hidden = k !== featIdx; });
+    featTabs.forEach(function (t, k) {
+      t.setAttribute('aria-selected', k === featIdx ? 'true' : 'false');
+      t.tabIndex = k === featIdx ? 0 : -1;
+    });
+    if (featNow) featNow.textContent = pad(featIdx + 1);
+  }
+  featTabs.forEach(function (t, k) {
+    t.addEventListener('click', function () { setFeat(k); });
+    t.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); setFeat(featIdx + 1); featTabs[featIdx].focus(); }
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); setFeat(featIdx - 1); featTabs[featIdx].focus(); }
+    });
+  });
+  $$('[data-feat-nav]').forEach(function (b) {
+    b.addEventListener('click', function () { setFeat(featIdx + (b.getAttribute('data-feat-nav') === 'next' ? 1 : -1)); });
+  });
+  if (featSlides.length) setFeat(0);
+
+  /* --- 回到顶部 --- */
+  if (totop) {
+    totop.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: reduce.matches ? 'auto' : 'smooth' });
+    });
+  }
+
+  /* --- 减少动态效果设置变化时刷新 --- */
+  if (reduce.addEventListener) {
+    reduce.addEventListener('change', function () {
+      $$('.reveal').forEach(function (el) { el.classList.add('in'); });
+      if (heroMark) heroMark.style.transform = '';
+    });
+  }
+})();
+</script>
+</body>
+</html>

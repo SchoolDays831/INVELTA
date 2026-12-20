@@ -1,0 +1,91 @@
+上游 dsh-go (v2.1.1, 未修改源码) Flutter Android 构建证据
+============================================================
+日期: 2026-12-19 (Asia/Shanghai)
+源码: AtomGit 镜像 https://atomgit.com/ccch1mneyyy/dsh-Go.git
+      commit 19fe13d8149c3d9a3bd94a710329f7b055b78d38, app/pubspec.yaml version 2.1.1+1
+      上游 GitHub release 已有 v2.1.2；镜像为 v2.1.1（落后一个补丁版本）
+上游源码处于未修改业务代码状态（只改了构建环境文件）：
+  - app/android/gradle/wrapper/gradle-wrapper.properties -> Huawei 镜像 gradle-9.3.1-bin.zip
+  - app/android/local.properties: flutter.sdk=D:\tools\flutter-3.47.7\flutter, sdk.dir=D:\android-sdk
+  - pub get 生成的 pubspec.lock / generated files（非业务代码）
+  - runtime/out/arm64-v8a/assets/runtime/* 与 jniLibs（从官方 v2.1.2 APK 还原）
+  - runtime/out-tawcroot/jniLibs/arm64-v8a/libtawcroot.so（同上）
+  - .dart_tool/hooks_runner/...（pub get / native assets 缓存）
+
+工具链
+------
+Flutter 3.47.7 (stable, framework abaf9c5237, engine d8a2d6c768)
+Dart 3.13.5 (flutter-3.47.7/flutter/bin/cache/dart-sdk)
+JDK 21.0.8 (Microsoft OpenJDK)
+Android SDK: D:\android-sdk（从 C:\Users\房子瑞\AppData\Local\Android\Sdk 复制到 ASCII 路径）
+  platform android-36 / 35 / 34, build-tools 36.0.0 / 35.0.0, NDK 28.2.13676358, CMake 3.22.1
+Gradle 9.3.1 + AGP 9.1.0 + Kotlin 2.4.0（来自上游 settings.gradle.kts）
+PUB_CACHE=D:\pub-cache, GRADLE_USER_HOME=D:\gradle-home
+Flutter 3.50.3 / Dart 3.14.3 也已安装在 D:\tools\flutter，但上游指定 3.47.7；最终成功用的是 3.47.7。
+
+成功的构建命令
+--------------
+cd D:\dsh-go-work\upstream-atomgit\app
+flutter --no-version-check build apk --debug --flavor arm64 --target-platform android-arm64
+环境变量：ANDROID_HOME=ANDROID_SDK_ROOT=D:\android-sdk、PUB_CACHE=D:\pub-cache、
+GRADLE_USER_HOME=D:\gradle-home、PUB_HOSTED_URL=https://pub.flutter-io.cn、
+FLUTTER_STORAGE_BASE_URL=https://storage.flutter-io.cn、PATH 包含 flutter-3.47.7 的 bin 和 mingit。
+
+产物
+----
+D:\dsh-go-work\upstream-atomgit\app\build\app\outputs\flutter-apk\app-arm64-debug.apk
+已复制到 D:\dsh-go-work\upstream-release\dsh-go-2.1.1-debug-arm64.apk
+大小: 385,629,254 bytes
+SHA-256: 36a8a399c4193604c15d9d5c0c7e5b207ea8152ca357c1f9a9fc1441fb4b6a45
+aapt2 badging:
+  package: name='io.github.ccch1mneyyy.dsh_app' versionCode='12192254' versionName='2.1.1'
+  compileSdkVersion='36' minSdkVersion='26' targetSdkVersion='28'
+  application-label:'DSH Go' native-code:'arm64-v8a'
+zipalign -c -p 4: PASS
+apksigner verify: v2 verified, 1 signer, CN=Android Debug（debug 签名）
+ZIP: 1029 entries
+  assets/runtime/rootfs-arm64-v8a.tar.xz  201,202,480 bytes （正确路径，非 assets/assets）
+  assets/runtime/manifest.json            13,004 bytes
+  assets/runtime/licenses/*                3 files
+  lib/arm64-v8a/libproot.so / libproot-loader.so / libtalloc.so / libandroid-shmem.so
+  lib/arm64-v8a/libtawcroot.so
+  lib/arm64-v8a/libflutter.so             38,828,704 bytes
+  assets/flutter_assets/kernel_blob.bin  245,419,040 bytes（debug 模式）
+
+从失败到成功的关键记录
+----------------------
+1) Flutter 3.50.3 首次构建卡在官方 repo.maven.apache.org / plugins.gradle.org 慢速下载。
+   写 D:\gradle-home\init.d\aliyun-mirrors.gradle，把 Flutter 自带 Gradle 插件工程的仓库也改写到
+   maven.aliyun.com；修正第一版的 URI.toURI() 错误（改用 new URI(m)）。缓存从 362 MB 增长到 823 MB。
+2) Flutter 3.50.3 配置失败（8m29s）：
+   "Android Gradle Plugin version 9.1.0 is lower than Flutter's minimum supported version 9.1.1"
+   -> 上游 README 指定 Flutter 3.47.7；使用 --android-skip-build-dependency-validation 的旁路构建
+      跑到 25% 后长时间停滞；果断切换。
+3) Flutter 3.47.7（Tencent 镜像 zip 1,934,624,561 B，解压到 D:\tools\flutter-3.47.7）：
+   - 版本命令被 Flutter 的 `git fetch --tags` 卡住；杀掉 git fetch 后完成（Dart 3.13.5）。
+   - 恢复 app/pubspec.lock 等被 3.50.3 改写的文件；local.properties 指向 flutter-3.47.7。
+   - flutter clean、flutter pub get（Changed 176 dependencies）。
+4) 首次 3.47.7 构建失败 1：sqlite3 native-assets hook 下载超时：
+   https://github.com/simolus3/sqlite3.dart/releases/download/sqlite3-3.9.3/libsqlite3.arm64.android.so
+   -> 用 gh-proxy.com 下载（1,887,416 B），核对 asset_hashes.dart 的 SHA-256
+      e4355d77ffdf11117f63fdb1fcec266d93218ea5d9b85ede9d50be8c39cdaff2，
+      放到 app/.dart_tool/hooks_runner/shared/sqlite3/build/download-e4355d77/libsqlite3.so（并清掉 0 字节 .tmp）。
+5) 首次 3.47.7 构建失败 2：jni 插件 C++ 构建：
+   ninja: error: FindFirstFileExA(c:/users/房子瑞/appdata/local/android/sdk/ndk/28.2.13676358/.../lib/clang/19/include)
+   -> 根因是 SDK 路径含中文。robocopy 把整个 SDK 复制到 D:\android-sdk（ASCII），
+      local.properties sdk.dir=D:\android-sdk，ANDROID_HOME/ANDROID_SDK_ROOT=D:\android-sdk；
+      清掉 app/android/.gradle 与 jni-1.3.0/android/.cxx。
+6) 重新构建成功（587.7s）：app-arm64-debug.apk 385,629,329 B（首次 runtime 路径误放成 assets/assets/runtime）。
+7) 修正 runtime 路径：把 runtime/out/arm64-v8a/assets/assets/runtime 移到
+   runtime/out/arm64-v8a/assets/runtime（与官方 APK 布局一致），删除 app/build 后重建；
+   成功（418.1s），得到最终产物 385,629,254 B（上面的 SHA-256）。
+   检查: assets/assets/runtime 0 条，assets/runtime/rootfs-arm64-v8a.tar.xz 1 条。
+
+重要限制
+--------
+- 这是**未修改的上游 v2.1.1 debug APK**，仅用于验证上游 Flutter 工程可构建。debug 签名、含大量未被需求的功能、
+  没有本地 Qwen、没有本项目的 API 端口/双主题/解除限制；**不是用户要求的最终成品**。
+- 上游 runtime 只有 arm64-v8a 与 x86_64；没有 armeabi-v7a。32 位支持只在 DSH Go Lite v0.4.0 里提供。
+- 没有 Android 真机/模拟器，因此这个 debug APK 未安装运行；runtime 是从官方 v2.1.2 APK 还原的，不是从源码重建。
+- 未改动上游 Dart/Kotlin 业务代码；原需求的“只留聊天/酒馆、删除其他功能、无预置人物、本地 Qwen、API、双主题”
+  在上游 Flutter 工程中尚未实施。

@@ -1,0 +1,21 @@
+# 构建产物
+dist/
+old-dist/
+build/
+.gradle/
+.tmp-shots/
+*.apk
+*.idsig
+
+# 模型依赖（约 508 MB，用 scripts/fetch-model.ps1 获取）
+deps/
+
+# Python
+__pycache__/
+*.pyc
+
+# 系统与编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

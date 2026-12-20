@@ -1,0 +1,182 @@
+INVELTA APK verification
+========================================================================
+APK: D:\deepseek-harness\workspace\default-workspace\dsh-go-lite\dist\INVELTA-v2.0.0-arm32-arm64.apk
+Build-tools: C:\Users\房子瑞\AppData\Local\Android\Sdk\build-tools\36.0.0
+Size: 539434421 bytes (514.44 MiB)
+SHA-256: b9f472e1b138dbdc869a9109561cd13469b91a6a99695cd716b3a23a5f116e9d
+  [OK] .sha256 sidecar matches the APK — b9f472e1b138dbdc869a9109561cd13469b91a6a99695cd716b3a23a5f116e9d
+
+== Signature and alignment ==
+  Verifies
+  Verified using v1 scheme (JAR signing): false
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): true
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+  Number of signers: 1
+  Signer #1 certificate DN: CN=DSH Go Lite, OU=Local Build, O=DSH Go Lite, L=Local, ST=Local, C=CN
+  Signer #1 certificate SHA-256 digest: 1750614e37d1e2f731ac9f862488ddbb2f0079d78a7a14341a1297109ffaf512
+  [OK] apksigner verify exits 0
+  [OK] APK Signature Scheme v2 present
+  [OK] zipalign -c -p 4 passes
+
+== Manifest / badging ==
+  [OK] aapt2 dump badging exits 0
+  package: name='com.dshgo.lite' versionCode='24' versionName='2.0.0' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+  minSdkVersion:'26'
+  targetSdkVersion:'34'
+  uses-permission: name='android.permission.INTERNET'
+  application-label:'INVELTA'
+  application-icon-160:'res/mipmap-anydpi-v26/ic_launcher.xml'
+  application-icon-480:'res/mipmap-anydpi-v26/ic_launcher.xml'
+  launchable-activity: name='com.dshgo.lite.MainActivity'  label='INVELTA' icon=''
+  native-code: 'arm64-v8a' 'armeabi-v7a'
+  [OK] package name is com.dshgo.lite
+  [OK] versionCode 24 / versionName 2.0.0
+  [OK] minSdk 26 / targetSdk 34
+  [OK] application label is INVELTA
+  [OK] launcher activity is com.dshgo.lite.MainActivity
+  [OK] native-code includes armeabi-v7a and arm64-v8a
+  [OK] declared permissions are INTERNET only (system WebView shell) — android.permission.INTERNET
+  aapt2 permissions: package: com.dshgo.lite | uses-permission: name='android.permission.INTERNET'
+  [OK] aapt2 permissions dump includes INTERNET
+
+== ZIP contents ==
+  [OK] contains AndroidManifest.xml
+  [OK] contains resources.arsc
+  [OK] contains classes.dex
+  [OK] contains META-INF/MANIFEST.MF
+  [OK] contains lib/arm64-v8a/libstarbell.so
+  [OK] contains lib/armeabi-v7a/libstarbell.so
+  [OK] contains assets/model/qwen3.5-0.8b-q4_k_m.gguf
+  [OK] contains assets/ui/index.html
+  [OK] contains assets/ui/app.js
+  [OK] contains assets/ui/tavern.js
+  [OK] contains assets/ui/markdown.js
+  [OK] contains assets/ui/style.css
+  [OK] contains assets/ui/theme.css
+  [OK] contains assets/ui/endfield.css
+  [OK] contains assets/ui/brand-icon.png
+  [OK] contains assets/ui/monet.js
+  [OK] contains assets/ui/topo-contours.svg
+  [OK] contains assets/ui/topo-lines.js
+  [OK] contains assets/ui/fonts/dsh-sans-sc.woff2
+  [OK] contains assets/ui/fonts/dsh-tech.woff2
+  [OK] preview-only file is NOT packaged: assets/ui/gecko-bridge.js
+  [OK] contains assets/sfx/boot.mp3
+  [OK] contains assets/sfx/lock.mp3
+  [OK] contains assets/sfx/power.mp3
+  [OK] preview-only file is NOT packaged: assets/ui/mock-bridge.js
+  [OK] preview-only file is NOT packaged: assets/ui/preview-cards.js
+  [OK] contains assets/ui/fonts/dsh-sans-sc.woff2
+  [OK] contains assets/ui/fonts/dsh-tech.woff2
+  [OK] contains assets/licenses/OFL-EndfieldSansSC.txt
+  [OK] contains assets/licenses/OFL-EndfieldTech.txt
+  [OK] contains assets/licenses/Qwen3.5-0.8B-LICENSE.txt
+  [OK] contains assets/licenses/llama.cpp-LICENSE.txt
+  [OK] contains assets/licenses/RemixIcon-LICENSE.txt
+  UI assets: app.js, brand-icon.png, endfield.css, index.html, markdown.js, monet.js, style.css, tavern.js, theme.css, topo-contours.svg, topo-lines.js
+  [OK] no preview fixture words / mock-bridge references in shipped assets — searched all JS/HTML/CSS/JSON assets
+  [OK] shipped index.html does not load preview scripts
+  [OK] shipped index.html loads tavern.js + app.js
+  [OK] shipped index.html loads markdown.js before app.js
+  [OK] markdown.js exposes InveltaMarkdown with HTML escaping and URL filtering
+  [OK] app.js renders assistant replies through InveltaMarkdown and routes links via the bridge
+  [OK] style.css carries the Markdown element styles
+  [OK] style.css avoids the inset shorthand and transform centring for old WebViews (Android 9)
+  [OK] scroll containers keep momentum scrolling on old WebViews
+  [OK] retired v0.2 refresh.css is no longer packaged
+  [OK] 12 milestone contour loops are bundled — 12
+  [OK] theme.css (Monet + 简约留白 stylesheet) is wired; glass and wechat styles are gone
+  [OK] 简约 style ships the bottom tab bar and the centred top-bar title
+  [OK] contour + eco/lively/paused switches live in theme.css
+  [OK] contour backdrop and Monet palette script are wired
+  [OK] monet.js exposes DshMonet.buildPalette
+  [OK] theme.css consumes Monet dark/light variables
+  [OK] theme bridge (getThemeInfo / setSystemBars / native push) is used by the UI
+  [OK] visible header bar/rail removed; header status kept hidden for accessibility
+  [OK] inlined Remix Icon sprite symbols are present
+  [OK] theme cycle button is in the top actions
+  [OK] 终末地 is the default style and its CSS + brand icon are wired
+  [OK] 终末地 tokens: signal yellow, paper white, ink black
+  [OK] two named interface styles (终末地 / 简约) are wired in app.js; liquid glass is removed
+  [OK] index.html ships the tab bar, centred title and menu button
+  [OK] index.html ships the history drawer and the 设置 tab
+  [OK] the third tab is labelled 设置 (我的 is gone)
+  [OK] app.js stores multi-session chat history and the drawer actions
+  [OK] app.js implements the custom chat background (pick / apply / clear)
+  [OK] style.css carries the chat background rules
+  [OK] starting a new chat creates a new session instead of clearing
+  [OK] message action row icons (like / dislike / share / menu / user) are inlined; the read-aloud icon is gone
+  [OK] app.js renders the message action row and handles feedback / share (read-aloud removed)
+  [OK] app.js calls the native shareText bridge; read-aloud code is removed
+  [OK] tavern.js builds the numbered web-results prompt block
+  [OK] app.js calls the native webSearch / openExternal bridge and handles websearch events
+  [OK] search query cleanup (buildSearchQuery) and the Tavily key setting are wired
+  [OK] v1.0 performance guards: windowed message list + throttled settings refresh
+  [OK] index.html ships the 联网搜索 toggle chip
+  [OK] unrestricted mode adds refusal detection + a forced retry prompt
+  [OK] WebView page keeps CSP connect-src 'none' (search runs in the native layer)
+  [OK] DEX exposes webSearch + openExternal bridge methods
+  [OK] DEX carries the Tavily endpoint + bearer auth
+  [OK] Bing RSS endpoint is gone from the DEX
+  [OK] DEX exposes shareText and no longer carries the app read-aloud bridge
+  [OK] DEX handles WebView file chooser + image picking for the chat background
+  [OK] DEX carries the per-request unrestricted header and prompt
+  [OK] app name is INVELTA in UI and document title
+  [OK] Mobius adaptive foreground + monochrome layers are packaged
+  [OK] bundled GGUF is stored uncompressed (ZIP_STORED) — compress_type=0
+  [OK] bundled GGUF size is 532,517,120 bytes — 532517120
+  hashing bundled GGUF + native lib from inside the APK (reads ~508 MB)...
+  [OK] bundled GGUF SHA-256 matches the expected Qwen3.5-0.8B Q4_K_M hash — bd258782e35f7f458f8aced1adc053e6e92e89bc735ba3be89d38a06121dc517
+  [OK] only the Qwen decoder-only GGUF ships in assets/model
+  [OK] DEX no longer carries the ChatLM T5 kernel or its text-to-text prompt builder
+  [OK] app.js no longer lists the ChatLM model
+  [OK] DEX reports the system WebView version so old engines can be flagged
+  [OK] DEX carries the OpenAI-compatible cloud chat / models bridge
+  [OK] app.js routes replies through the cloud bridge when it is enabled
+  [OK] DEX carries the system WebView shell (WebViewHost + addJavascriptInterface)
+  [OK] GeckoView engine classes are gone from the DEX
+  [OK] manifest no longer declares GeckoView child processes
+  [OK] GeckoView native libraries and omni.ja are not packaged
+  [OK] app.js uses the native DshGoLite bridge object; no Gecko prompt shim is loaded
+  [OK] DEX exposes the multi-query search bridge
+  [OK] DEX exposes the decoder-level unrestricted switch and the avatar picker
+  [OK] DEX carries the bottom-layer unrestricted flag
+  [OK] tavern.js plans the search queries and lifts names out of the sentence
+  [OK] tavern.js distils old turns into memory entries
+  [OK] tavern.js injects the real date and time into the prompt
+  [OK] tavern.js understands the model's own search directive
+  [OK] a reply cut off by the token budget is continued instead of stopping mid-sentence
+  [OK] app.js compresses old turns into memory
+  [OK] the reply shows how long it took to generate
+  [OK] the card editor offers a custom avatar
+  [OK] character cards carry an avatar image
+  [OK] one contour (one memory line) per 5000 tokens
+  [OK] app.js sends the planned query set to the native search bridge
+  [OK] three real MP3 cues are bundled (开机进入桌面 / 锁屏 / 断开电源) — boot=71052B, lock=50990B, power=74500B
+  [OK] sfx MP3s are stored uncompressed so AssetManager.openFd / MediaPlayer can read them
+  [OK] DEX exposes playSound / setSoundEnabled and the master sound flag
+  [OK] DEX whitelists exactly the three cue asset paths
+  [OK] app.js wires playSfx, the soundEnabled setting and the master switch row
+  [OK] app.js names all three 终末地 cues
+  [OK] both native libraries block refusal openings at the decoder level
+  [OK] neither native library contains the removed T5 encoder-decoder path
+  [OK] bundled libstarbell.so matches the verified build — 92db9de947ad7dca11606298b6e473b12e97faf125c7c27be3af96cb20052e8b
+  [OK] libstarbell.so size is 5,200,416 bytes
+  [OK] bundled armeabi-v7a libstarbell.so matches the verified build — d3d86eba92120cdc8ba7ac018b8da3d3c7f18331665c03d0780f4f5cce55cb9a
+  [OK] armeabi-v7a libstarbell.so size is 3,700,680 bytes
+  [OK] contains DEX bytecode — 1 dex file(s)
+  [OK] resources.arsc is stored uncompressed (Android 11+ install requirement) — compress_type=0
+  [OK] resources.arsc data is 4-byte aligned — offset=189912
+  [OK] local header points at resources.arsc data
+  checking ZIP CRC for every entry...
+  [OK] all ZIP entries pass CRC
+  total ZIP entries: 46
+
+== Source / artifact hashes ==
+  INVELTA-v2.0.0-arm32-arm64.apk: 539434421 bytes  sha256=b9f472e1b138dbdc869a9109561cd13469b91a6a99695cd716b3a23a5f116e9d
+  INVELTA-v2.0.0-arm32-arm64.apk.idsig: 4257314 bytes  sha256=c72fedbedd6bfe00770c57367c01294e4a3c2f176e0bfcc482c3270d381ff0ee
+  INVELTA-v2.0.0-arm32-arm64.apk.sha256: 98 bytes  sha256=19f44da46632e11af627bcefb7f08c35ebe6b7f4115a657e85d36559cb7940b7
+
+RESULT: ALL STATIC APK CHECKS PASSED

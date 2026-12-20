@@ -1,0 +1,425 @@
+
+1. Clean start: only chat and tavern, zero preset characters
+  ✓ first launch uses 终末地 style and chat mode
+  ✓ header bar and HUD rail are gone from the DOM
+  ✓ HUD microcopy is not visible in the UI
+  ✓ no preset cards, no preset chat messages
+  ✓ composer is usable after model is ready
+  ✓ chat placeholder names local Qwen
+  ✓ header title is 本地 Qwen
+  ✓ header shows local engine running
+  ✓ exactly two mode tabs exist
+  ✓ mode tabs are chat and tavern only
+  ✓ tavern home has no cards and hides composer
+  ✓ empty tavern state is visible
+  ✓ no card tiles are rendered
+  ✓ header title becomes 酒馆
+  ✓ composer visible again in chat
+
+2. Chat: send, stream, copy, persist
+  ✓ send button turns into stop while generating
+  ✓ streaming bubble is rendered
+  ✓ streaming bubble shows partial text before completion
+  ✓ chat stored one user + one assistant message
+  ✓ assistant reply is non-empty
+  ✓ token stats are attached to the reply
+  ✓ two message bubbles are rendered
+  ✓ send button returns to send after completion
+  ✓ assistant bubble contains the mock reply
+  ✓ request messages end with the user turn
+  ✓ chat request uses 640 max tokens and temperature 0.7
+  ✓ standard system prompt is used by default
+  ✓ chat system prompt asks for short, focused answers
+  ✓ chat sampling uses focused top-k 32 / repeat penalty 1.15
+  ✓ system prompt is sent separately from conversation turns
+  ✓ copy action gives feedback
+  ✓ chat is saved in localStorage (sessions[0])
+  ✓ chat history survives reload
+  ✓ history bubbles are restored after reload
+  ✓ restored assistant bubble is non-empty
+
+3. New chat opens a new session (old one kept) + starter chips + cancel
+  ✓ starting a new chat keeps the previous conversation
+  ✓ empty chat shows three starter chips
+  ✓ starter chip sends its prompt
+  ✓ starter chip goes through the normal request path
+  ✓ stop keeps partial output or marks cancellation
+  ✓ no streaming bubble remains after stop
+  ✓ send button is restored after stop
+
+4. Error bubble + retry
+  ✓ engine error renders an error bubble
+  ✓ error bubble has a helpful message
+  ✓ error bubble offers retry
+  ✓ retry replaces the error with a real reply
+  ✓ error bubble is gone after retry
+  ✓ retry keeps the original user message
+
+5. Context error auto-compresses and retries once
+  ✓ context error triggers exactly one automatic retry
+  ✓ retry uses a smaller history and no larger output budget
+  ✓ successful auto-retry leaves no error bubble
+
+6. Unrestricted prompt switch
+  ✓ chip reflects unrestricted on
+  ✓ chip label stays plain 解除限制
+  ✓ unrestricted chat system prompt is used
+  ✓ settings switch reflects the unrestricted state
+
+7. User name + create a blank character card (no defaults)
+  ✓ new-card editor starts blank (no preset persona)
+  ✓ description field starts blank
+  ✓ card name is saved
+  ✓ greeting is inserted and macros are resolved
+  ✓ header shows the active card name
+  ✓ composer appears inside the tavern room
+  ✓ placeholder uses the active card name
+  ✓ room bar shows card tagline
+
+8. Tavern prompt: standard vs unrestricted, post_history only when unlocked
+  ✓ tavern system prompt frames the card as a role
+  ✓ description and system_prompt are in the persona prompt
+  ✓ post_history is excluded in standard tavern mode
+  ✓ greeting is part of the tavern history
+  ✓ tavern request ends with the user turn
+  ✓ tavern request uses temperature 0.8 / 640 tokens at 2048 context
+  ✓ tavern prompt asks for short, focused replies
+  ✓ assistant avatar uses the card initial
+  ✓ unrestricted tavern prefix is present
+  ✓ post_history_instructions are added when unrestricted
+  ✓ card description survives persona fitting
+
+9. Reload persistence, back navigation, edit, delete
+  ✓ card and tavern mode persist across reload
+  ✓ tavern conversation persists across reload
+  ✓ five tavern bubbles restored
+  ✓ active room is restored after reload
+  ✓ back returns to card list and hides composer
+  ✓ editor is prefilled with the saved card
+  ✓ editor is prefilled with the saved description
+  ✓ header follows the renamed card
+  ✓ editing does not discard chat history
+  ✓ card list shows the renamed card
+  ✓ delete asks for confirmation
+  ✓ empty state returns after deleting the last card
+  ✓ composer hidden on empty tavern home
+  ✓ deleted card is gone from localStorage
+
+10. Import SillyTavern JSON and PNG cards
+  ✓ JSON card imported with its name
+  ✓ import shows a confirmation toast
+  ✓ SillyTavern PNG (tEXt chara) card is imported
+  ✓ both imported cards are rendered
+  ✓ imported PNG card greeting becomes the first message
+  ✓ bad file shows an import error toast
+  ✓ failed import does not add a card
+
+11. Style switch: two styles (终末地 / 简约), instant theme, persists, settings picker
+  ✓ style before switching is 终末地
+  ✓ top bar shows the INVELTA wordmark
+  ✓ 终末地 pushes the paper-white system bars
+  ✓ removed liquid-glass style falls back to 终末地
+  ✓ document style attribute is plain
+  ✓ style pill label updates to 简约
+  ✓ plain accent follows the Monet light accent
+  ✓ plain keeps the neutral white surface for the system bars
+  ✓ plain shows the bottom tab bar
+  ✓ plain hides the top mode tabs
+  ✓ plain shows the centred top-bar title
+  ✓ top-bar title carries the current mode name
+  ✓ plain shows the menu button
+  ✓ tab bar marks 酒馆 active
+  ✓ the third tab is labelled 设置
+  ✓ 终末地 hides the bottom tab bar
+  ✓ 终末地 hides the centred title
+  ✓ 终末地 uses the fixed signal yellow
+  ✓ native bars return to the paper-white surface
+  ✓ style pill label updates to 终末地
+  ✓ settings offers exactly two styles
+  ✓ style picker lists 终末地 and 简约 only
+  ✓ settings marks 简约 as the second style
+  ✓ settings modal stays open after picking a style
+  ✓ plain style persists across reload
+  ✓ persisted style is applied after reload
+
+12. Settings: threads/context reload, prompt budgets follow
+  ✓ settings shows engine ready status
+  ✓ thread change is pending until reload
+  ✓ settings warns that a reload is required
+  ✓ settings reflects the new engine params
+  ✓ composer meta updates to 1024 / 320
+  ✓ chat at 1024 context asks for at most 320 tokens
+  ✓ composer meta returns to 2048 / 640
+
+13. Local API port modal: start, LAN option, persistence, unrestricted restart, stop
+  ✓ API modal opens from header pill
+  ✓ API is stopped by default
+  ✓ starting the port persists apiEnabled
+  ✓ header API pill reflects running state
+  ✓ modal shows the loopback base URL
+  ✓ modal shows the local model id
+  ✓ modal includes a curl example
+  ✓ mock API status matches the UI
+  ✓ API settings and auto-start survive reload
+  ✓ running API picks up the unrestricted toggle
+  ✓ header API pill no longer green after stop
+  ✓ stopped API is not auto-started on next launch
+
+14. Last screen: clean layout after all state changes
+  ✓ no horizontal overflow at 412px width
+  ✓ composer visible on the restored chat screen
+  ✓ click tavern tab at the end
+  ✓ composer hidden on tavern home with imported cards
+  ✓ imported cards remain on the card home
+  ✓ back from root chat asks the native shell to finish
+  ✓ style button cycles from 简约 back to 终末地 at the end
+
+15. Low-spec defaults: 32-bit ABI mock
+  ✓ 32-bit ABI defaults to 2 threads / 1024 context
+  ✓ engine is loaded with the low-spec defaults
+  ✓ composer meta reflects the low-spec defaults
+
+16. Token-unlocked contours + lively / eco performance modes
+  ✓ motion mode defaults to eco
+  ✓ app starts with data-motion=eco
+  ✓ fresh install: 0 tokens, 1 base contour
+  ✓ one contour loop is rendered at 0 tokens
+  ✓ contour count attribute starts at 1
+  ✓ fresh install is in 终末地 style
+  ✓ default eco cuts the contour drift animation
+  ✓ a lively state saved before the default change migrates once to 省电
+  ✓ lively mode runs the capsule float animation
+  ✓ lively mode animates the top pill, its sheen and the empty-state entrance ({"float":"glassFloat","sheen":"glassSheen","enter":"riseIn","glyph":"riseIn"})
+  ✓ 4,999 tokens still shows one contour
+  ✓ 5,000 tokens unlocks the second contour
+  ✓ two contour loops are visible after 5k tokens
+  ✓ data-contours becomes 2
+  ✓ default cap 5 holds even with 11 contours earned
+  ✓ never more than 5 contour loops at the default cap
+  ✓ lively mode animates settings progress shimmer and status lamp
+  ✓ settings shows 5 / 5 contours
+  ✓ cap stepper starts at 5
+  ✓ raising cap to 6 reveals the sixth earned contour
+  ✓ cap stepper reflects 6
+  ✓ lowering cap to 4 hides the extra contours immediately
+  ✓ eco mode sets data-motion=eco
+  ✓ eco mode stops contour drift and flow animations
+  ✓ lively mode restores the capsule float animation
+  ✓ motion mode and contour cap persist across reload
+  ✓ token usage and capped contour count persist across reload
+  ✓ persisted state restores four contour loops
+  ✓ data-contours reflects persisted 4
+  ✓ only model-generated tokens count; the user message is excluded
+  ✓ the contour count stays capped at the chosen 4 after more tokens
+
+17. v0.5: Monet dynamic colour, theme modes, wallpaper seed (简约 style)
+  ✓ fresh install follows system and uses the wallpaper seed 暮光紫
+  ✓ mock light system resolves the light Monet palette
+  ✓ 简约 keeps neutral white system bars with dark icons
+  ✓ Monet --m-* palette is written to :root
+  ✓ html data-theme reflects the resolved theme
+  ✓ 简约 top pill and empty state stay static in eco mode
+  ✓ 简约 empty-state has no card border
+  ✓ 简约 tab bar sits on the white surface
+  ✓ active tab item is highlighted in 简约
+  ✓ dark theme pushes the neutral near-black surface + light system-bar icons
+  ✓ data-theme switches to dark
+  ✓ theme pill label shows 深色
+  ✓ theme pill icon switches to the moon symbol
+  ✓ system mode returns to the mock light system state
+  ✓ native theme push updates wallpaper seed and dark mode
+  ✓ pushed dark theme restyles the system bars to the neutral near-black surface
+  ✓ pushed seed regenerates the Monet accent
+  ✓ native push can switch back to light with a new seed
+  ✓ light push restores the neutral white bars with dark icons
+  ✓ manual seed overrides the wallpaper seed
+  ✓ manual seed is kept when the wallpaper changes
+  ✓ settings shows the theme & Monet card
+  ✓ theme card names Monet dynamic colour
+  ✓ theme card offers wallpaper + 8 preset seeds
+  ✓ theme card previews accent, user bubble and assistant bubble
+  ✓ assistant bubble chip uses the updated label
+  ✓ clicking a preset swatch switches the palette to 湖海蓝
+  ✓ theme card heading follows the chosen seed
+  ✓ wallpaper button returns to the system wallpaper seed
+  ✓ theme and seed mode persist across reload; wallpaper seed is re-read from the device
+  ✓ inline Remix Icon sprite ships 40 symbols (i-speak removed with the read-aloud button)
+  ✓ icon buttons reference sprite symbols via <use>
+
+18. v0.5: Qwen3.5-2B-magic-RP model card, sampling and tavern narration style
+  ✓ header follows the 2B RP model title
+  ✓ placeholder names the active 2B RP model
+  ✓ 2B RP sampling uses top-k 40 / top-p 0.92 / repeat penalty 1.08
+  ✓ 2B RP chat uses temperature 0.85
+  ✓ switching back restores the built-in model sampling (top-k 32 / temp 0.7 / penalty 1.15)
+
+19. v0.6: INVELTA + 终末地 industrial editorial style
+  ✓ fresh install defaults to 终末地 with the migration marker
+  ✓ 终末地 pushes the paper-white system bars with dark icons
+  ✓ document title is INVELTA
+  ✓ top bar shows the INVELTA wordmark
+  ✓ top bar uses the Möbius brand icon
+  ✓ 终末地 tokens: signal yellow on paper white
+  ✓ top bar is a real row with a hairline rule
+  ✓ active tab is a yellow 4px block
+  ✓ assistant reply is a left-ruled text block, not a rounded bubble
+  ✓ send button uses a cut corner
+  ✓ dark 终末地 switches to smoke surface and light system icons
+  ✓ signal yellow stays fixed in dark theme
+  ✓ settings offers two interface styles
+  ✓ settings shows a 终末地 thumbnail
+  ✓ settings shows a 简约 thumbnail
+  ✓ style options use honest names
+  ✓ settings explains Monet applies only to the 简约 style
+
+20. v0.7: 联网搜索 — toggle, query, prompt, sources, reload
+  ✓ web search is off by default
+  ✓ web search chip starts off
+  ✓ web search chip is labelled 联网搜索
+  ✓ web search chip turns on
+  ✓ web search setting persists to localStorage
+  ✓ web search sends the whole question with trailing punctuation stripped
+  ✓ an empty key means the built-in Tavily key is used
+  ✓ search snippets are injected into the system prompt with numbered sources
+  ✓ standard chat prompt stays intact alongside web results
+  ✓ web block is kept out of the chat history messages
+  ✓ assistant message stores the sources
+  ✓ two source rows are rendered under the reply
+  ✓ source row shows the result title
+  ✓ source rows carry their citation number
+  ✓ tapping a source asks the native layer to open the link
+  ✓ web search setting and sources survive reload
+  ✓ restored reply still lists its sources
+
+21. v0.7: 联网搜索 — empty/failed results fall back, off switch, settings row
+  ✓ empty results fall back to a plain local prompt
+  ✓ empty results show a fallback toast
+  ✓ no source rows are attached when nothing was found
+  ✓ search failure falls back to a plain local prompt
+  ✓ search is attempted for the next message too (2 calls after reload)
+  ✓ no search call is made once web search is off
+  ✓ off prompt carries no web block
+
+21b. v1.0: Tavily — custom key in settings + filler-stripped query
+  ✓ settings shows four switches: 解除限制, 联网搜索, 使用云端接口 and 音效总开关
+  ✓ settings names the 联网搜索 option
+  ✓ settings shows the Tavily API Key row
+  ✓ a custom Tavily key is saved to settings
+  ✓ filler phrases and trailing punctuation are stripped before searching
+  ✓ the custom key is forwarded to the native search bridge
+
+22. v0.7: 解除限制 — refusal auto-retry once in chat
+  ✓ standard mode keeps the refusal as-is
+  ✓ standard mode makes exactly one request
+  ✓ refusal under 解除限制 triggers exactly one forced retry
+  ✓ first attempt uses the normal unrestricted prompt
+  ✓ retry adds the forced-retry note to the system prompt
+  ✓ the retry answer replaces the refusal
+  ✓ no error bubble is left after the forced retry
+  ✓ a normal unrestricted answer is not retried
+
+21. v0.8 message action row: copy / like / dislike / share
+  ✓ assistant messages render four action buttons (copy / like / dislike / share)
+  ✓ the read-aloud button is gone
+  ✓ user messages keep no action row
+  ✓ action buttons are icon buttons
+  ✓ like marks the button pressed
+  ✓ feedback is stored on the message
+  ✓ tapping like again clears the mark
+  ✓ cleared feedback is removed from the message
+  ✓ share hands the message text to the native share sheet
+
+22b. v1.1 chat history drawer: multiple sessions, switch, delete
+  ✓ a single seeded session exists
+  ✓ session title comes from the first user message
+  ✓ drawer lists the current session
+  ✓ drawer shows the session count
+  ✓ drawer closes after starting a new chat
+  ✓ the old session keeps its messages
+  ✓ the new session stores its own messages
+  ✓ drawer lists both sessions
+  ✓ the newest session is highlighted and listed first
+  ✓ clicking a session switches to it
+  ✓ the selected conversation is rendered
+  ✓ deleting a session asks for confirmation
+  ✓ the remaining session is untouched
+  ✓ sessions persist across reload
+  ✓ active session persists across reload
+  ✓ 终末地 shows the history menu button too
+  ✓ history drawer works in endfield too
+  ✓ Escape closes the history drawer
+
+23. v1.2: compact tavern empty state + custom chat background
+  ✓ tavern empty state hides the duplicated heading block
+  ✓ empty state title stays short
+  ✓ empty state carries the import action
+  ✓ chat background is off by default
+  ✓ settings shows the 聊天背景 section
+  ✓ picking an image turns the chat background on
+  ✓ chat panel uses the picked image as its background
+  ✓ settings shows a thumbnail of the current background
+  ✓ chat background survives reload
+  ✓ clearing removes the chat background
+  ✓ chat panel background is reset
+
+24. v1.3 Markdown rendering (assistant replies, streaming, sanitising)
+  ✓ markdown.js exposes window.InveltaMarkdown.render
+  ✓ markdown renders bold/italic/strike, headings, inline code, fenced code, lists, tables and quotes
+  ✓ http(s) links become data-md-href anchors while javascript: links are refused
+  ✓ raw HTML is escaped (no script/img/b tags pass through) and empty input renders nothing
+  ✓ markdown conversation seeded into storage
+  ✓ plain style active for the markdown DOM checks
+  ✓ assistant bubble is rendered as Markdown (.msg-bubble.md)
+  ✓ user bubble stays plain text (asterisks are not interpreted)
+  ✓ heading, bold and inline code render as elements
+  ✓ fenced code block and table rows render
+  ✓ markdown link and bare URL both become openable links
+  ✓ markdown bubbles reset pre-wrap so block elements do not collapse
+  ✓ raw HTML from the model is shown as text and never executed
+  ✓ clicking a Markdown link opens it through the native bridge
+  ✓ streaming reply re-renders Markdown while text arrives
+  ✓ finished streaming reply keeps its Markdown structure
+
+25. v1.9 Qwen-only model library
+  ✓ model library lists only the two decoder-only Qwen kernels
+
+26. v1.5 cloud model: user-supplied OpenAI-compatible endpoint
+  ✓ cloud is ready once enabled with a base URL and model name
+  ✓ header status names the cloud model
+  ✓ the request carries the user-supplied base URL, model and key
+  ✓ the request carries the system prompt and the user messages
+  ✓ the streamed cloud reply is stored as the assistant message
+  ✓ settings shows the cloud endpoint fields
+  ✓ test connection reports the models returned by the endpoint
+  ✓ turning the switch off returns to the local model
+
+27. v1.7: 联网检索规划 / 真实时间 / 生成耗时 / 头像 / 记忆
+  ✓ the system prompt carries a current-time block
+  ✓ the current year reaches the model
+  ✓ the current month reaches the model
+  ✓ the reply shows a generation-time tag
+  ✓ the generation tag shows a duration (1.1s)
+  ✓ the roleplay conversation triggers a lookup
+  ✓ the character name is part of the search query (晚潮 最新动态 近况)
+  ✓ the card editor offers an avatar picker
+  ✓ the chosen avatar shows in the editor preview
+  ✓ the custom avatar replaces the letter tile in the chat
+
+28. v1.8: 终末地界面音效（开机进入桌面 / 锁屏 / 断开电源）+ 音效总开关
+  ✓ native sound switch starts enabled
+  ✓ soundEnabled defaults to on
+  ✓ cold start into 终末地 plays 开机进入桌面 (boot)
+  ✓ leaving 终末地 plays 锁屏 (lock)
+  ✓ switching into 终末地 plays 开机进入桌面 (boot)
+  ✓ a failed generation in 终末地 plays 断开电源 (power)
+  ✓ a failure outside 终末地 plays no cue
+  ✓ settings offers a master sound switch
+  ✓ the sound switch starts checked
+  ✓ native sound switch is synced off
+  ✓ the muted switch blocks every cue
+  ✓ native sound switch is synced back on
+  ✓ unmuting restores the cues
+  ✓ no uncaught page exceptions during the run
+  ✓ no console.error output during the run
+
+ALL UI E2E CHECKS PASSED (361 assertions)

@@ -1,0 +1,107 @@
+  [OK] normalizeCard uses id factory when raw has no id
+  [OK] name is trimmed
+  [OK] CRLF is normalised
+  [OK] field limits are applied
+  [OK] macros remain intact in stored card
+  [OK] applyMacros replaces user and char
+  [OK] SillyTavern V2 data wrapper is read
+  [OK] fallback to alternate_greetings when first_mes is empty
+  [OK] existingId is preserved
+  [OK] null input -> null
+  [OK] chat 1024: recent history is kept
+  [OK] chat 1024: newest user message is last
+  [OK] chat 1024: newest user message is included
+  [OK] chat 1024: error and streaming placeholders are excluded
+  [OK] chat 1024: history char budget is respected (538)
+  [OK] chat 1024: maxTokens is 320
+  [OK] chat 1024: context retry uses a smaller history budget
+  [OK] chat 1024: context retry does not increase maxTokens
+  [OK] chat 2048: recent history is kept
+  [OK] chat 2048: newest user message is last
+  [OK] chat 2048: newest user message is included
+  [OK] chat 2048: error and streaming placeholders are excluded
+  [OK] chat 2048: history char budget is respected (1232)
+  [OK] chat 2048: maxTokens is 640
+  [OK] chat 2048: context retry uses a smaller history budget
+  [OK] chat 2048: context retry does not increase maxTokens
+  [OK] chat unrestricted system prompt is applied
+  [OK] single overlong message is truncated to fit the budget
+  [OK] chat web block lists numbered snippets
+  [OK] standard chat prompt stays alongside the web block
+  [OK] web block is not inserted into chat history
+  [OK] 1024 web block is capped at 260 chars (111)
+  [OK] 1024 chat web prompt stays bounded (331)
+  [OK] 1024 web request shrinks the history budget
+  [OK] buildWebBlock returns empty for no results
+  [OK] buildWebBlock respects the char budget
+  [OK] empty web results leave the prompt untouched
+  [OK] forced retry note appears only on the retry
+  [OK] forced note is not added in standard mode
+  [OK] tavern 1024: system stays within budget (498)
+  [OK] tavern system includes name and description
+  [OK] post_history_instructions are excluded in standard mode
+  [OK] tavern history includes latest user turn
+  [OK] tavern rules are retained after fitting
+  [OK] tavern unrestricted prefix is present
+  [OK] post_history_instructions are included when unrestricted
+  [OK] tavern 2048 unrestricted: system respects budget (1057)
+  [OK] tavern context retry shrinks the persona prompt
+  [OK] macros in card fields are resolved
+  [OK] tavern web block is appended after the persona prompt
+  [OK] tavern 2048 web prompt respects the persona budget (1071)
+  [OK] post_history stays off in standard mode even with web results
+  [OK] tavern 1024 web prompt respects the persona budget (480)
+  [OK] fitMessages truncates newest long input and drops older turns
+  [OK] fitMessages skips empty messages
+  [OK] PNG tEXt chara base64 JSON is decoded
+  [OK] decoded PNG card normalises like a JSON card
+  [OK] PNG iTXt (uncompressed) chara is decoded
+  [OK] PNG zTXt compressed chara is decoded
+  [OK] ccv3 is preferred when both chara and ccv3 exist
+  [OK] PNG without chara data raises a helpful error
+  [OK] non-PNG input is rejected
+  [OK] rpStyle adds third-person narration + quoted first-person lines
+  [OK] default tavern prompt stays unchanged without rpStyle
+  [OK] rpStyle keeps card fields and history intact
+  [OK] search query keeps the whole question and drops trailing punctuation
+  [OK] leading filler phrases are stripped from the search query
+  [OK] whitespace is collapsed before searching
+  [OK] punctuation-only input falls back to the raw text
+  [OK] empty input yields an empty query
+  [OK] search query is capped at 120 characters
+  [OK] web block renders title + snippet with numbering
+  [OK] extractEntities returns an array
+  [OK] bracketed titles are lifted out as entities
+  [OK] latin names are lifted out as entities
+  [OK] 「介绍一下X」 lifts the name out
+  [OK] empty text yields no entities
+  [OK] a bare name becomes a search query
+  [OK] the active character card is searched even when the user did not type the name
+  [OK] the plan is capped
+  [OK] no empty query is produced
+  [OK] duplicate queries are removed
+  [OK] the intent (who is X) adds useful search words
+  [OK] card lore query starts with the card name
+  [OK] no memories means no memory block
+  [OK] memory entries are injected
+  [OK] memory block lists one line per entry
+  [OK] memory entries are trimmed to the budget
+  [OK] the oldest turns are selected for compression
+  [OK] the most recent turns are kept verbatim
+  [OK] short conversations are not compressed
+  [OK] compacted turns are dropped from the prompt
+  [OK] the compression prompt asks for one short line
+  [OK] the search directive is parsed
+  [OK] the directive is removed from the reply
+  [OK] a directive in the middle is stripped
+  [OK] text without a directive yields no query
+  [OK] the current date reaches the model
+  [OK] the current time reaches the model
+  [OK] the tavern prompt also carries the real time
+  [OK] the unrestricted prompt still nudges the model
+  [OK] 2048 context allows a 640-token reply
+  [OK] 1024 context allows a 320-token reply
+  [OK] a continuation tells the model to pick up where it stopped
+  [OK] a card keeps its avatar
+  [OK] a non-image avatar is dropped
+ALL TAVERN-KIT TESTS PASSED (106 checks)
