@@ -1127,38 +1127,65 @@ html[data-theme="dark"][data-style="plain"] body { background: #0f0f10; }
 #app[data-style="plain"] .msg-web-tag { border-color: var(--line); color: var(--muted); }
 
 /* ------------------------------------------------------------------
-   v2.0.0 模式切换加载层 —— 终末地官网同款开屏（真进度，两种界面通用）
+   v2.0.0 模式切换加载层 —— 照搬终末地官网开屏：
+   黑底等高线 + 居中白 Logo + 左侧竖向黄条 + 左下大百分比 + 整屏黄闪揭幕（真进度，两种界面通用）
    ------------------------------------------------------------------ */
 #app .mode-loader {
   position: absolute; top: 0; right: 0; bottom: 0; left: 0;
-  z-index: 470; display: flex; align-items: flex-end;
-  padding: 24px 22px calc(42px + var(--safe-bottom));
-  background: #101110; color: #edece6;
+  z-index: 470; overflow: hidden; background: #0d0f0e; color: #fff;
   opacity: 0; visibility: hidden; pointer-events: none;
-  transition: opacity .42s ease, visibility 0s .42s;
+  transition: opacity .45s ease, visibility 0s .45s;
   font-family: var(--sans); text-align: left;
 }
-#app .mode-loader.is-on { opacity: 1; visibility: visible; transition: opacity .16s ease, visibility 0s 0s; }
-#app .mode-loader .ml-grid {
+#app .mode-loader.is-on { opacity: 1; visibility: visible; transition: opacity .12s ease, visibility 0s 0s; pointer-events: auto; }
+#app .mode-loader.is-out { opacity: 0; visibility: visible; transition: opacity .58s cubic-bezier(.4,0,.2,1), visibility 0s .58s; pointer-events: none; }
+#app .mode-loader .ml-topo {
   position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none;
-  background:
-    repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0, rgba(255,255,255,.035) 1px, transparent 1px, transparent 56px),
-    linear-gradient(90deg, transparent 0, transparent 49.86%, rgba(255,255,255,.06) 49.86%, rgba(255,255,255,.06) 50.14%, transparent 50.14%);
+  background: url("topo.svg") center / cover no-repeat;
 }
-#app .mode-loader .ml-in { position: relative; width: 100%; max-width: 640px; margin: 0 auto; }
-#app .mode-loader .ml-mark { display: block; width: 48px; height: 48px; margin-bottom: 14px; border-radius: 11px; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 12px 30px rgba(0,0,0,.5); }
-#app .mode-loader .ml-word { font-family: "DSH Tech", "Bahnschrift", "Arial Narrow", var(--display); font-weight: 700; font-size: 42px; line-height: 1; letter-spacing: .07em; color: #fffa00; }
-#app .mode-loader .ml-sub { margin-top: 9px; font-size: 11.5px; font-weight: 600; letter-spacing: .2em; color: rgba(255,255,255,.72); }
-#app .mode-loader .ml-pct { margin-top: 18px; display: flex; align-items: baseline; font-family: "DSH Tech", "Cascadia Mono", Consolas, monospace; font-weight: 700; font-size: 84px; line-height: .9; letter-spacing: -.02em; color: #fafafa; }
-#app .mode-loader .ml-pct small { margin-left: 6px; font-family: var(--mono); font-size: 16px; font-weight: 400; letter-spacing: .08em; color: #9aa09b; }
-#app .mode-loader .ml-meter { margin-top: 13px; height: 4px; background: rgba(255,255,255,.14); overflow: hidden; }
-#app .mode-loader .ml-meter span { display: block; width: 0; height: 100%; background: #fffa00; }
-#app .mode-loader .ml-row { margin-top: 11px; display: flex; justify-content: space-between; gap: 12px; font-family: "Cascadia Mono", Consolas, var(--mono); font-size: 9.5px; letter-spacing: .14em; color: #9aa09b; }
-#app .mode-loader .ml-row span:last-child { text-align: right; }
+#app .mode-loader .ml-lockup {
+  position: absolute; left: 50%; top: 39%; transform: translate(-50%, -50%);
+  display: flex; flex-direction: column; align-items: center; line-height: 1; pointer-events: none;
+}
+#app .mode-loader .ml-above { font-size: 11px; font-weight: 700; letter-spacing: .3em; padding-left: .3em; color: #fff; margin-bottom: 9px; }
+#app .mode-loader .ml-ring { display: block; width: clamp(104px, 29vw, 190px); height: auto; margin-bottom: 7px; }
+#app .mode-loader .ml-word { font-family: "DSH Tech", "Bahnschrift", "Arial Narrow", var(--display); font-weight: 800; font-size: clamp(40px, 11.5vw, 70px); line-height: .9; letter-spacing: .08em; color: #fff; white-space: nowrap; }
+#app .mode-loader .ml-chip { align-self: flex-end; margin-top: 8px; background: #fff; color: #0d0f0e; font-family: "DSH Tech", "Bahnschrift", "Arial Narrow", var(--display); font-weight: 700; font-size: 8px; letter-spacing: .18em; line-height: 1; padding: 4px 6px 3px; white-space: nowrap; }
+#app .mode-loader .ml-meta {
+  position: absolute; left: 50%; top: 64%; transform: translateX(-50%);
+  width: 92%; display: flex; flex-direction: column; align-items: center; gap: 11px; pointer-events: none;
+}
+#app .mode-loader .ml-data { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,.6); font-family: "Cascadia Mono", Consolas, var(--mono); font-size: 7.5px; letter-spacing: .1em; line-height: 1.35; }
+#app .mode-loader .ml-caret { flex: none; align-self: flex-end; width: 7px; height: 8px; background: #eff000; clip-path: polygon(0 0, 100% 50%, 0 100%); margin-bottom: 5px; }
+#app .mode-loader .ml-data-box { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding-left: 8px; border-left: 1px solid rgba(255,255,255,.22); text-align: left; white-space: nowrap; }
+#app .mode-loader .ml-cap { color: rgba(255,255,255,.72); }
+#app .mode-loader .ml-dots { display: grid; grid-template-columns: repeat(8, auto); gap: 3px; }
+#app .mode-loader .ml-dots i { display: block; width: 5px; height: 5px; background: rgba(255,255,255,.16); }
+#app .mode-loader .ml-dots i.on { background: #eff000; }
+#app .mode-loader .ml-dline { width: 46px; height: 1px; background: rgba(255,255,255,.18); margin-left: 4px; }
+#app .mode-loader .ml-tag { font-family: var(--sans); font-weight: 500; font-size: 10px; letter-spacing: .11em; color: #fff; white-space: nowrap; text-transform: uppercase; }
+#app .mode-loader .ml-target { font-family: "Cascadia Mono", Consolas, var(--mono); font-size: 8px; letter-spacing: .14em; color: rgba(255,255,255,.5); }
+#app .mode-loader .ml-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 7px; z-index: 4; background: rgba(255,255,255,.035); pointer-events: none; }
+#app .mode-loader .ml-rail i { display: block; width: 100%; height: 100%; background: #eff000; transform: scaleY(0); transform-origin: 50% 0; will-change: transform; }
+#app .mode-loader .ml-pct {
+  position: absolute; left: 18px; bottom: calc(26px + var(--safe-bottom)); z-index: 4;
+  display: flex; align-items: baseline; font-family: "DSH Tech", "Bahnschrift", "Arial Narrow", var(--display);
+  font-weight: 700; font-size: clamp(42px, 12.5vw, 82px); line-height: .85; letter-spacing: .01em; color: #eff000; pointer-events: none;
+}
+#app .mode-loader .ml-pct small { font-size: .82em; font-weight: 700; margin-left: 2px; }
+#app .mode-loader .ml-pct::before { content: ""; position: absolute; left: 2px; top: -11px; width: 2px; height: 8px; background: #eff000; transform: skewX(-14deg); }
+#app .mode-loader .ml-pct::after { content: ""; position: absolute; left: 3px; bottom: -11px; width: 6px; height: 6px; background: #eff000; }
+#app .mode-loader .ml-flash { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 10; background: #f2ef00; opacity: 0; pointer-events: none; transition: opacity .15s linear; }
+#app .mode-loader.is-flash .ml-flash { opacity: 1; }
 @media (min-width: 560px) {
-  #app .mode-loader { padding: 36px 40px calc(56px + var(--safe-bottom)); }
-  #app .mode-loader .ml-mark { width: 60px; height: 60px; border-radius: 14px; }
-  #app .mode-loader .ml-word { font-size: 62px; }
-  #app .mode-loader .ml-pct { font-size: 132px; }
-  #app .mode-loader .ml-pct small { font-size: 22px; }
+  #app .mode-loader .ml-rail { width: 10px; }
+  #app .mode-loader .ml-above { font-size: 14px; margin-bottom: 12px; }
+  #app .mode-loader .ml-ring { width: 200px; margin-bottom: 10px; }
+  #app .mode-loader .ml-word { font-size: 82px; }
+  #app .mode-loader .ml-chip { font-size: 10px; padding: 5px 8px 4px; }
+  #app .mode-loader .ml-data { font-size: 9.5px; }
+  #app .mode-loader .ml-dots i { width: 7px; height: 7px; }
+  #app .mode-loader .ml-tag { font-size: 14px; letter-spacing: .13em; }
+  #app .mode-loader .ml-target { font-size: 10px; }
+  #app .mode-loader .ml-pct { left: 28px; font-size: 96px; }
 }
