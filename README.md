@@ -6,7 +6,7 @@
 **网站：** <https://schooldays831.github.io/INVELTA/> · **仓库：** <https://github.com/SchoolDays831/INVELTA>
 
 **APK：** `dist/INVELTA-v2.0.0-arm32-arm64.apk`（本地构建产物，514.5 MiB，不随仓库分发）  
-**SHA-256：** `2d1fb9192b332dcbe8d6e64a9954a65d09decd01d80b511dce6b8adde4211c62`  
+**SHA-256：** `3ec19d55c72dad5edf2971f792737a6b26cd9c0da4e8a8b7a1c01e1643f053b2`  
 版本 `2.0.0`（versionCode 24）· 包名 `com.dshgo.lite`（与旧版一致，可直接覆盖升级）· Android 8.0+（minSdk 26）· **arm64-v8a + armeabi-v7a（32 位）** · 仅 `INTERNET` 权限
 
 > **v2.0.0 更新（换回系统 WebView / 模式切换加载动画）：**
