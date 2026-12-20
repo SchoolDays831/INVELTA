@@ -103,7 +103,7 @@
   var bootScreen = $("boot-screen");
   // 终末地官网同款模式切换加载层（真进度，见 switchMode / runModeSwitch）
   var modeLoader = $("mode-loader");
-  var mlPctEl = $("ml-pct"), mlBarEl = $("ml-bar"), mlStatusEl = $("ml-status"), mlTargetEl = $("ml-target");
+  var mlPctEl = $("ml-pct"), mlBarEl = $("ml-bar"), mlStatusEl = $("ml-status"), mlTargetEl = $("ml-target"), mlDotsEl = $("ml-dots");
 
   // Preset seeds are tuned so each one lands in a distinct OKLCH hue family
   // (names match DshMonet.buildPalette(seed).name).
@@ -974,7 +974,11 @@
   }
   function mlPaint() {
     if (mlPctEl) mlPctEl.textContent = String(Math.round(modeSwitch.shown));
-    if (mlBarEl) mlBarEl.style.width = modeSwitch.shown.toFixed(1) + "%";
+    if (mlBarEl) mlBarEl.style.transform = "scaleY(" + (Math.max(0, Math.min(100, modeSwitch.shown)) / 100).toFixed(4) + ")";
+    if (mlDotsEl) {
+      var n = Math.round(modeSwitch.shown / 100 * mlDotsEl.children.length);
+      for (var i = 0; i < mlDotsEl.children.length; i++) mlDotsEl.children[i].className = i < n ? "on" : "";
+    }
   }
   function mlTweenTo(target, dur, done) {
     var token = modeSwitch.token;
@@ -1030,6 +1034,8 @@
     if (mlTargetEl) mlTargetEl.textContent = mode === "tavern" ? "切换至 酒馆" : "切换至 聊天";
     if (mlStatusEl) mlStatusEl.textContent = "Preparing...";
     mlPaint();
+    modeLoader.classList.remove("is-flash", "is-out");
+    void modeLoader.offsetHeight;
     modeLoader.classList.add("is-on");
     // 阶段 1：加载层完成首帧绘制（真实等待一帧）
     mlStage(token, 6, "准备切换 · Preparing...", 50, function (done) {
@@ -1055,11 +1061,22 @@
               mlNextFrame(function () { void app.offsetHeight; done(); });
             });
           }, function () {
+            // 到达 100% 后：停留 → 整屏黄闪 → 整屏淡出露出新界面（照搬终末地官网揭幕）
             modeSwitch.timer = setTimeout(function () {
               if (token !== modeSwitch.token) return;
-              modeLoader.classList.remove("is-on");
-              modeSwitch.busy = false;
-              modeSwitch.pending = "";
+              modeLoader.classList.add("is-flash");
+              modeSwitch.timer = setTimeout(function () {
+                if (token !== modeSwitch.token) return;
+                modeLoader.classList.remove("is-on");
+                modeLoader.classList.add("is-out");
+                modeSwitch.timer = setTimeout(function () {
+                  if (token !== modeSwitch.token) return;
+                  modeLoader.classList.remove("is-flash", "is-out");
+                  modeSwitch.busy = false;
+                  modeSwitch.pending = "";
+                  modeSwitch.timer = 0;
+                }, 650);
+              }, 260);
             }, 200);
           });
         });
@@ -1073,7 +1090,7 @@
     if (effective === mode) return;
     if (!modeAnimEnabled()) {
       if (modeSwitch.busy) cancelModeLoader();
-      modeLoader.classList.remove("is-on");
+      modeLoader.classList.remove("is-on", "is-flash", "is-out");
       applyModeSwitch(mode);
       return;
     }
