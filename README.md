@@ -6,15 +6,15 @@
 **网站：** <https://schooldays831.github.io/INVELTA/> · **仓库：** <https://github.com/SchoolDays831/INVELTA>
 
 **APK：** `dist/INVELTA-v2.0.0-arm32-arm64.apk`（本地构建产物，514.5 MiB，不随仓库分发）  
-**SHA-256：** `9c0e4385aaf98fd5b6827f9778bb34a0db9b8fae200d9a5f0ed7b5e4c3c890ae`  
+**SHA-256：** `2d1fb9192b332dcbe8d6e64a9954a65d09decd01d80b511dce6b8adde4211c62`  
 版本 `2.0.0`（versionCode 24）· 包名 `com.dshgo.lite`（与旧版一致，可直接覆盖升级）· Android 8.0+（minSdk 26）· **arm64-v8a + armeabi-v7a（32 位）** · 仅 `INTERNET` 权限
 
 > **v2.0.0 更新（换回系统 WebView / 模式切换加载动画）：**
 > - **渲染内核换回系统 WebView**：GeckoView 在真机上打开慢、卡顿明显，且对安卓 9 与老旧系统 WebView 设备不友好；v2.0.0 回到系统 WebView 内嵌 `assets/ui`，不再打包 GeckoView 与额外原生库，APK 从 644.9 MiB 降回 514.5 MiB。v1.6 针对旧内核的 `top/right/bottom/left` 定位、`margin:auto` 居中与滚动兼容改动全部保留，Android 9 可直接使用（设置里仍显示系统 WebView 版本，低于 80 给出更新提示）。
-> - **模式切换加载动画**：在 `聊天 ↔ 酒馆` 切换时显示终末地风格的全屏加载层——深色网格、莫比乌斯图标、黄色 `INVELTA` 字标、大号百分比与黄色进度条；进度是真实阶段（准备切换 → 写入状态并重建目标界面 → 等待字库就绪 → 双帧绘制完成），约 0.8 秒收尾。该动画是切换过渡，不受设置里的「省电 / 灵动」影响，只尊重系统的「减少动态效果」。
+> - **模式切换加载动画**：在 `聊天 ↔ 酒馆` 切换时显示照搬终末地官网的开屏加载层——黑底等高线、居中白色莫比乌斯环 + `INVELTA` 字标（白色字标块 + `LOCAL MODEL` 角标）、左侧竖向黄色进度条、左下大号黄色百分比、点阵 / 状态遥测与 `ON-DEVICE INFERENCE / NO CLOUD REQUIRED` 标语；进度是真实阶段（准备切换 → 写入状态并重建目标界面 → 等待字库就绪 → 双帧绘制完成），到达 100% 后整屏黄闪、再淡出露出新界面，全程约 1.6 秒。该动画是切换过渡，不受设置里的「省电 / 灵动」影响，只尊重系统的「减少动态效果」。
 > - **修复界面提示音不触发**：`assets/sfx/` 的 `boot.mp3` / `lock.mp3` / `power.mp3` 原先在 APK 中被压缩存放，`MediaPlayer` 无法直接按偏移播放；现改为 STORED 存放，终末地模式的进入 / 离场 / 生成失败提示音可正常触发。
 > - 其余能力与 v1.9.0 一致（内置 Qwen3.5-0.8B、可下载 2B RP、两套界面、联网搜索、本地 API、免 Gradle 直接构建）。
-> - 验证：APK 已重新构建、对齐并通过 v2 + v3 签名校验；模式切换加载层已在桌面 Chromium mock 预览中实测通过（0 → 6 → 68 → 84 → 100 → 淡出）。**仍未在 Android 真机运行**。
+> - 验证：APK 已重新构建、对齐并通过 v2 + v3 签名校验；模式切换加载层已在桌面 Chromium mock 预览中实测通过（0 → 6 → 68 → 84 → 100 → 黄闪 → 淡出，结束后加载层状态清零）。**仍未在 Android 真机运行**。
 >
 > **v1.9.0 更新（移除 ChatLM T5 内核 / 统一 Qwen 内核）：**
 > - **删掉根本用不了的 ChatLM**：v1.4 起内置的 0.2B T5 编码-解码模型一直闪退、从未在真机上跑通过。现在模型目录条目、`MODEL_CHATLM`、扁平文本提示构造器（`buildText2Text`）、`starbell_jni.cpp` 里的 encoder-decoder 生成分支、360 MB 的 F16 GGUF 与两个转换脚本全部移除，APK 内不再有任何 ChatLM 资源或 DEX 符号。
