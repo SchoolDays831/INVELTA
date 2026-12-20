@@ -379,7 +379,7 @@
   // Page background the system bars and the theme-color meta should match.
   // 终末地 keeps its own paper / smoke surfaces; 简约 keeps neutral white / near-black.
   function surfaceColor(mode) {
-    if (state.style === "endfield") return mode === "dark" ? "#141414" : "#ffffff";
+    if (state.style === "endfield") return mode === "dark" ? "#0f1013" : "#f1f2ee";
     return mode === "dark" ? "#0f0f10" : "#ffffff";
   }
   function applySystemBars() {
@@ -2754,7 +2754,7 @@
       body.appendChild(sectionTitle("界面风格"));
       var styleOptions = mk("div", "style-options");
       var styles = [
-        { id: "endfield", name: "终末地", desc: "纸白或烟黑底、墨黑字、一处信号黄；直角面板、4px 按钮、零偏移阴影" },
+        { id: "endfield", name: "终末地", desc: "明日方舟式工业编辑 × Apple HIG：纸白或烟黑底、墨黑字、信号黄点睛；白卡浮窗、900 大标题、44px 触控" },
         { id: "plain", name: "简约", desc: "纯白留白：细线图标、药丸控件、底部标签栏，助手消息无气泡" }
       ];
       for (var si = 0; si < styles.length; si++) {
